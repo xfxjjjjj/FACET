@@ -9,6 +9,6 @@ deploy:
   script:
     - curl -fsSL "https://tsuru.io/get" | sh
     - tsuru target add impaas https://impaas.uk -s
-    - tsuru app deploy --app drp-app --dockerfile .
+    - tsuru app deploy --app drp32-app --dockerfile .
   environment: production
 
