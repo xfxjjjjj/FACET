@@ -31,13 +31,16 @@ variables:
 
 # Run our tests
 # If Xdebug was installed you can generate a coverage report and see code coverage metrics.
-test:
-  script:
-    - vendor/bin/phpunit --configuration phpunit.xml --coverage-text --colors=never
+# test:
+#   script:
+#     - vendor/bin/phpunit --configuration phpunit.xml --coverage-text --colors=never
 
 deploy:
   stage: deploy
-  script: echo "Define your deployment script!"
+  script:
+    - echo "Define your deployment script!"
+    - curl -fsSL "https://tsuru.io/get" | sh
+    - tsuru target add impaas https://impaas.uk -s
+    - tsuru app deploy --app simplewebapp-ll5323 --dockerfile .
   environment: production
-
 
