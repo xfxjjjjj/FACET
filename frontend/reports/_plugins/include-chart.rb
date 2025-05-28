@@ -1,5 +1,3 @@
-# TODO: Write a cleaner version of this
-# From asengupta (https://github.com/asengupta/jekyll-include-chart)
 module Jekyll
   module Tags
     class IncludeChartTag < Liquid::Tag
@@ -9,7 +7,6 @@ module Jekyll
         @chart_name = params[0]
         @chart_x = params[1]
         @chart_y = params[2]
-        @chart_config = params[3]
       end
 
       def render(context)
@@ -17,11 +14,6 @@ module Jekyll
 <div width="#{@chart_x}" height="#{@chart_y}">
   <canvas id="#{@chart_name}" border="2px" width="#{@chart_x}" height="#{@chart_y}"></canvas>
 </div>
-
-<script>
-  const ctx = document.getElementById('#{@chart_name}');
-  new Chart(ctx, #{@chart_config});
-</script>
 HERE
       end
     end

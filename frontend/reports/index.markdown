@@ -6,23 +6,6 @@ layout: default
 ---
 testing
 
-{% include_chart myChart!500!500!{
-    type: 'polarArea',
-    data: {
-      labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
-      datasets: [{
-        label: '# of Votes',
-        data: [12, 19, 3, 5, 2, 3],
-        borderWidth: 1
-      }]
-    },
-    options: {
-      responsive: false,
-      maintainAspectRatio: false,
-      scales: {
-        y: {
-          beginAtZero: true
-        }
-      }
-    }
-  } %}
+{% include_chart myChart!500!200 %}
+
+
