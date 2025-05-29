@@ -1,3 +1,13 @@
+const colors = [
+    '#FF4000',
+    '#FF9A00',
+    '#FFF400',
+    '#BFD02D',
+    '#7FAC5A',
+    '#3F8887',
+    '#0064B2'
+]
+
 function drawDoughnut(canvas) {
     const DATA_COUNT = 5;
     const NUMBER_CFG = { count: DATA_COUNT, min: 0, max: 100 };
@@ -10,16 +20,6 @@ function drawDoughnut(canvas) {
         { label: 'Chicken', amount: 300 },
         { label: 'Dairy Butter', amount: 300 },
         { label: 'Turkey', amount: 300 },
-    ]
-
-    const colors = [
-        '#FF4000',
-        '#E35212',
-        '#C76424',
-        '#AB7636',
-        '#8F8848',
-        '#739A5A',
-        '#54AB6A'
     ]
 
     const data = {
@@ -52,7 +52,7 @@ function drawDoughnut(canvas) {
         ]
     };
 
-    // Chart.defaults.font.size = 10;
+    Chart.defaults.font.size = 36;
 
     const config = {
         type: 'doughnut',
@@ -83,8 +83,6 @@ function drawDoughnut(canvas) {
     canvas.style.width = '60em';
     // canvas.style.height = '20em';
 
-    console.log("Making graph!")
-
     new Chart(
         canvas,
         config
@@ -110,35 +108,31 @@ function drawHorizontalBar(canvas) {
         }
     ]
 
-    const colors = [
-        '#FF4000',
-        '#E35212',
-        '#C76424',
-        '#AB7636',
-        '#8F8848',
-        '#739A5A',
-        '#54AB6A'
-    ]
-
     const data = {
-        labels: DATA_SUBSTITUTE.map(item => item.title),
+        labels: ['Before', 'After'],
         datasets: [
             {
-                label: 'Original',
-                data: DATA_SUBSTITUTE.map(item => item.original),
-                borderColor: colors[0],
-                backgroundColor: colors[0],
-            },
-            {
-                label: 'Dataset 2',
-                data: DATA_SUBSTITUTE.map(item => item.new),
+                label: 'Pork',
+                data: [25, 23],
                 borderColor: colors[4],
                 backgroundColor: colors[4],
+            },
+            {
+                label: 'Eggs',
+                data: [10, 20],
+                borderColor: colors[2],
+                backgroundColor: colors[2]
+            },
+            {
+                label: 'Beef',
+                data: [100, 50],
+                borderColor: colors[0],
+                backgroundColor: colors[0],
             }
         ]
     };
 
-    // Chart.defaults.font.size = 36;
+    Chart.defaults.font.size = 36;
 
     const config = {
         type: 'bar',
@@ -148,6 +142,14 @@ function drawHorizontalBar(canvas) {
             elements: {
                 bar: {
                     borderWidth: 2,
+                }
+            },
+            scales: {
+                x: {
+                    stacked: true
+                },
+                y: {
+                    stacked: true
                 }
             },
             responsive: true,
@@ -256,7 +258,7 @@ function drawNumberOfAnimals(canvas) {
         }
     }
 
-    // Chart.defaults.font.size = 24;
+    Chart.defaults.font.size = 36;
 
     new Chart(
         canvas,
