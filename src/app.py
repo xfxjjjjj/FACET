@@ -34,5 +34,5 @@ def viewReport(name):
 
 if __name__ == "__main__":
     app.config.from_prefixed_env()
-    app.config["CSV_STORE"] = 'csv-storage'
+    app.config["CSV_STORE"] = '/csv-storage'
     app.run(host="0.0.0.0", port=8000)

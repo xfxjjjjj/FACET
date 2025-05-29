@@ -21,29 +21,39 @@
 			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
 		</div>
 
-		<div id="upload_data_div" style="font-size: 1vw;">
-			<label for="file" style="
-				display:inline-block;
-			">
-				<div id ="upload_button" style="
-					background-color: lightgray;
-					padding: 0.5vh 2vw;
-					border-radius:1.5vh;
-					border: 2px solid var(--red);
+		<div style="
+			position: absolute;
+    		top:10vh;
+    		left:20vw;
+		">
+			<div id="upload_data_div">
+				<label for="file" style="
+					display:inline-block;
 				">
-					<img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
-					<p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
-				</div>
-			</label>
-			<input type="file" id="file" name="avatar" accept=".csv, .pdf" style="display:none">
+					<div id ="upload_button" style="
+						background-color: lightgray;
+						padding: 0 2vw;
+						border-radius:1.5vh;
+						border: 2px solid var(--red);
+					">
+						<img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
+						<p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
+					</div>
+				</label>
+				<input type="file" id="file" name="avatar" accept=".csv, .pdf" style="display:none">
 
-			<button id="showUploadInfo" onchange="showUploadInfo" style="
-				background-color: transparent;
-				border: none;
-				margin-left: 1.3vw;
-			">
-				<img src="{{url_for('static', filename='icons/info.png')}}" id="info_icon">
-			</button>
+				<button id="showUploadInfo" onchange="showUploadInfo" style="
+					background-color: transparent;
+					border: none;
+					margin-left: 1.3vw;
+				">
+					<img src="{{url_for('static', filename='icons/info.png')}}" id="info_icon">
+				</button>
+			</div>
+
+			<div id="url_show_div">
+				<p id="report_url" style="font-size:1vw;">Enter this URL to see the report</p>
+			</div>
 		</div>
 
 		<div id="report_customisation_outer_div">
@@ -59,7 +69,10 @@
 			let toServer = new FormData();
 			toServer.append("file", csv);
 
-			console.log(await axios.post('/saveFile', toServer))
+			let response = await axios.post('/saveFile', toServer).data
+			if (response.success === "true") {
+				document.getElementById("file").style.backgroundColor = "lightgreen";")
+			}
 		}
 	</script>
 </html>

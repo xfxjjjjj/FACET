@@ -86,12 +86,30 @@ body{
 }
 
 #upload_data_div {
-    position: absolute;
-    top:10vh;
+    font-size: 1vw;
+    height:8vh;
+    width:auto;
+    padding-right:2vw;
+    display:inline-block;
+}
+
+#url_show_div {
+    background-color:lightgray;
+    padding-left:2vw;
+
+    display:inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40vw;
+    position:relative;
     left:20vw;
-    background-color: transparent;
-    height:5vh;
-    width:35vw;
+    height: 8vh;
+
+    text-align: center;
+    border: 2px solid var(--red);
+    border-radius: 1.5vh;
+
+    color: black;
 }
 
 #upload_button:hover {
