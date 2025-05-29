@@ -1,6 +1,168 @@
 ---
 ---
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap');
 
+$body-stack: 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+$head-stack: 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+$primary: #009CEB;
+$secondary: #00352C;
+$background: #FFFFFF;
+$text: #000000;
+$link: #1A5CC7;
+$highlight: #E50913;
+
+$secondaryPairing: #5EC9FF;
+
+$small: 0.8em;
+$big: 3em;
+
+// Defaults
 body {
-    color: blue;
+    font-family: $body-stack;
+    background-color: $background;
+    color: $text;
+    margin: 0;
+}
+
+a {
+    color: $link;
+}
+
+.footnotes {
+
+    font-size: $small;
+
+    a {
+        word-wrap: break-word;
+        word-break: break-all;
+    }
+}
+
+h1, h2, h3, h4, h5 {
+    font-family: $head-stack;
+}
+
+h1, h2 {
+    color: $primary;
+}
+
+mark {
+    background-color: $highlight;
+    color: $background;
+    font-weight: bold;
+    padding: 0 3px 0 3px;
+}
+
+// Alignment customisation
+.middle-block {
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+
+    @media (min-width: 1200px) {
+        padding-left: calc(50vw - 400px);
+        padding-right: calc(50vw - 400px);
+    }
+}
+.left-block {
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+
+    @media (min-width: 1200px) {
+        padding-left: max(100px, calc(50vw - 600px));
+        // pad so that width to 1000px
+        padding-right: calc(100% - (max(100px, calc(50vw - 600px)) + 800px));
+    }
+}
+.right-block {
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+
+    text-align: right;
+    
+    @media (min-width: 1200px) {
+        padding-right: max(100px, calc(50vw - 600px));
+        // pad so that width is 1000px
+        padding-left: calc(100% - (max(100px, calc(50vw - 600px)) + 800px));
+    }
+}
+.wide-block {
+    // Here to make it clear!
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+
+    @media (min-width: 1200px) {
+        padding-left: max(100px, calc(50vw - 600px));
+        padding-right: max(100px, calc(50vw - 600px));
+    }
+}
+
+.left {
+    text-align: left;
+}
+.right {
+    text-align: right;
+}
+.center {
+    text-align: center;
+}
+
+// Colours and fills
+.fill-dark {
+    background-color: $secondary;
+    padding-top: 0.1em;
+    padding-bottom: 0.1em;
+
+    a {
+        color: inherit;
+        text-decoration: underline;
+    }
+}
+.white {
+    color: $background;
+}
+.light-blue {
+    color: $secondaryPairing;
+}
+
+// avoid changing line height with super and subscripts
+sup {
+    vertical-align: top;
+    top: -0.3em;
+    position: relative;
+}
+
+sub {
+    vertical-align: bottom;
+    bottom: -0.3em;
+    position: relative;
+}
+
+// space things out
+p {
+    line-height: 1.7em;
+    margin-block-end: 1.25em;
+    margin-block-start: 1.25em;
+}
+
+// Specific elements
+.title {
+    font-size: $big;
+    font-weight: 900;
+
+    margin-top: 0;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    @media (min-width: 1200px) {
+        padding-top: 1em;
+        padding-bottom: 1em;
+    }
 }
