@@ -64,15 +64,36 @@
 	<script>
 		document.getElementById("file").addEventListener("change", readUploadFile);
 		async function readUploadFile() {
-			const csv = document.getElementById("file").files[0];
-			
-			let toServer = new FormData();
-			toServer.append("file", csv);
+			// const csv = document.getElementById("file").files[0];
+			//
+			// let toServer = new FormData();
+			// toServer.append("file", csv);
+			//
+			// let response = await axios.post('/saveFile', toServer);
+			// if (response.data.success == "true") {
+			// 	document.getElementById("upload_button").style.borderColor = "var(--green)";
+			// 	let url_show_div = document.getElementById("url_show_div")
+			// 	url_show_div.style.borderColor = "var(--green)";
+			// 	url_show_div.style.backgroundColor = "white";
+			//
+			// 	document.getElementById("report_url").innerText =
+			// 			window.location.href + response.data.relative_url;
+			// }
 
-			let response = await axios.post('/saveFile', toServer).data
-			if (response.success === "true") {
-				document.getElementById("file").style.backgroundColor = "lightgreen";")
+			// Test
+			let response = await axios.post("/finaliseReport");
+			if (response.data.success == "true") {
+				document.getElementById("report_url").innerText = window.location.href + response.data.report_url;
+			} else {
+				window.alert("Failed to load report");
 			}
+		}
+
+		/**
+		 * Placeholder, which triggers an example report to be finalised
+		 */
+		async function titleCheckFilledIn() {
+
 		}
 	</script>
 </html>
