@@ -141,11 +141,7 @@ emissions. They currently comprise
 procurement weight, respectively.
 {: .middle-block }
 
-{% include_chart myChart!500!500 %}
-{: .middle-block }
-
-{% include_chart weight_by_food!500!500 %}
-{: .middle-block }
+{% include_chart emissionsByFood!500!500 %}
 
 *Figure 1. Breakdown of Oxford Brookes’ GHG emissions and total procurement weight by food group.*
 {: .fig .middle-block }
@@ -160,7 +156,7 @@ procurement with their respective alternatives, some of which are
 already procured by the University.
 {: .middle-block }
 
-{% include_chart substitutions_by_food!500!500 %}
+{% include_chart emissionsByStrategy!500!500 %}
 
 *Figure 2. GHG emissions per year by food group, before and after 20% substitution.*
 {: .fig .middle-block }
