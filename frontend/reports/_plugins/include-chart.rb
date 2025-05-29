@@ -6,12 +6,12 @@ module Jekyll
         params = text.split("!")
         @chart_name = params[0]
         @chart_x = params[1]
-        @chart_y = params[2]
+        @chart_y = params[2].strip
       end
 
       def render(context)
         return p <<HERE
-<div width="#{@chart_x}" height="#{@chart_y}">
+<div style="width:#{@chart_x}px; height:#{@chart_y}px;">
   <canvas id="#{@chart_name}" border="2px" width="#{@chart_x}" height="#{@chart_y}"></canvas>
 </div>
 HERE
