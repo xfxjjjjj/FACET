@@ -263,8 +263,11 @@ function drawNumberOfAnimals(canvas) {
 }
 
 (async function () {
+    console.log("Making graph!")
+    canvas = document.getElementById("emissionsByFood");
+    // canvas.style.width = 0;
     drawDoughnut(document.getElementById("emissionsByFood"));
-    // drawHorizontalBar(document.getElementById("emissionsByStrategy"));
-    // drawNumberOfAnimals(document.getElementById("animalCounts"))
+    drawHorizontalBar(document.getElementById("emissionsByStrategy"));
+    drawNumberOfAnimals(document.getElementById("animalCounts"))
 
-});
+})();
