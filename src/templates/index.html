@@ -59,7 +59,7 @@
 			let toServer = new FormData();
 			toServer.append("file", csv);
 
-			console.log(await axios.post('/uploadCSV', toServer))
+			console.log(await axios.post('/saveFile', toServer))
 		}
 	</script>
 </html>
