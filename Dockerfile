@@ -3,7 +3,7 @@ FROM python:3.9-slim
 WORKDIR /app
 
 # Create a simple Flask app
-COPY ./src/app.py ./app.py
+COPY ./src .
 
 # Install Flask
 RUN pip install flask

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title></title>	
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">	
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@100&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+		<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+		
+		<style>	
+		</style>
+	</head>
+	
+	<body style="background-color:white;">
+		<div id="navbar">
+			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
+		</div>
+
+		<div id="upload_data_div" style="font-size: 1vw;">
+			<label for="file" style="
+				display:inline-block;
+			">
+				<div id ="upload_button" style="
+					background-color: lightgray;
+					padding: 0.5vh 2vw;
+					border-radius:1.5vh;
+					border: 2px solid var(--red);
+				">
+					<img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
+					<p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
+				</div>
+			</label>
+			<input type="file" id="file" name="avatar" accept=".csv, .pdf" style="display:none">
+
+			<button id="showUploadInfo" onchange="showUploadInfo" style="
+				background-color: transparent;
+				border: none;
+				margin-left: 1.3vw;
+			">
+				<img src="{{url_for('static', filename='icons/info.png')}}" id="info_icon">
+			</button>
+		</div>
+
+		<div id="report_customisation_outer_div">
+			<input type="text" id="title_of_report" placeholder="Title of Report" onclick="titleCheckFilledIn">
+		</div>
+	</body>
+	
+	<script>
+		document.getElementById("file").addEventListener("change", readUploadFile);
+		async function readUploadFile() {
+			const csv = document.getElementById("file").files[0];
+			
+			let toServer = new FormData();
+			toServer.append("file", csv);
+
+			console.log(await axios.post('/uploadCSV', toServer))
+		}
+	</script>
+</html>
