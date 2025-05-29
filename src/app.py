@@ -28,7 +28,7 @@ def saveFile():
 
 @app.route('/report/<path:name>')
 def viewReport(name):
-    return send_from_directory('report', name)
+    return send_from_directory(app.config["CSV_STORE"], name)
 
 
 

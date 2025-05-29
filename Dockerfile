@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Create a simple Flask app
 COPY ./src .
-RUN mkdir -p ./csv
+RUN mkdir -p ./csv-storage
 
 # Install Flask
 RUN pip install flask
