@@ -12,6 +12,8 @@ $text: #000000;
 $link: #1A5CC7;
 $highlight: #E50913;
 
+$secondaryPairing: #5EC9FF;
+
 $small: 0.8em;
 $big: 3em;
 
@@ -20,6 +22,7 @@ body {
     font-family: $body-stack;
     background-color: $background;
     color: $text;
+    margin: 0;
 }
 
 a {
@@ -42,6 +45,13 @@ h1, h2, h3, h4, h5 {
 
 h1, h2 {
     color: $primary;
+}
+
+mark {
+    background-color: $highlight;
+    color: $background;
+    font-weight: bold;
+    padding: 0 3px 0 3px;
 }
 
 // Alignment customisation
@@ -105,7 +115,54 @@ h1, h2 {
     text-align: center;
 }
 
+// Colours and fills
+.fill-dark {
+    background-color: $secondary;
+    padding-top: 0.1em;
+    padding-bottom: 0.1em;
+
+    a {
+        color: inherit;
+        text-decoration: underline;
+    }
+}
+.white {
+    color: $background;
+}
+.light-blue {
+    color: $secondaryPairing;
+}
+
+// avoid changing line height with super and subscripts
+sup {
+    vertical-align: top;
+    top: -0.3em;
+    position: relative;
+}
+
+sub {
+    vertical-align: bottom;
+    bottom: -0.3em;
+    position: relative;
+}
+
+// space things out
+p {
+    line-height: 1.7em;
+    margin-block-end: 1.25em;
+    margin-block-start: 1.25em;
+}
+
+// Specific elements
 .title {
     font-size: $big;
     font-weight: 900;
+
+    margin-top: 0;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    @media (min-width: 1200px) {
+        padding-top: 1em;
+        padding-bottom: 1em;
+    }
 }
