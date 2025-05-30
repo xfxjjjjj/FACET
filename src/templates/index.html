@@ -40,7 +40,7 @@
 						<p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
 					</div>
 				</label>
-				<input type="file" id="file" name="avatar" accept=".csv, .pdf" style="display:none">
+				<input type="file" id="file" name="avatar" accept=".csv" style="display:none">
 
 				<button id="showUploadInfo" onchange="showUploadInfo" style="
 					background-color: transparent;
@@ -52,7 +52,7 @@
 			</div>
 
 			<div id="url_show_div">
-				<p id="report_url" style="font-size:1vw;">Enter this URL to see the report</p>
+				<a id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
 			</div>
 		</div>
 
@@ -64,29 +64,29 @@
 	<script>
 		document.getElementById("file").addEventListener("change", readUploadFile);
 		async function readUploadFile() {
-			// const csv = document.getElementById("file").files[0];
-			//
-			// let toServer = new FormData();
-			// toServer.append("file", csv);
-			//
-			// let response = await axios.post('/saveFile', toServer);
-			// if (response.data.success == "true") {
+			const csv = document.getElementById("file").files[0];
+
+			let toServer = new FormData();
+			toServer.append("file", csv);
+
+			let response1 = await axios.post('/saveCSV', toServer);
+			console.log(response1.data)
+			// if (response1.data.success == "true") {
 			// 	document.getElementById("upload_button").style.borderColor = "var(--green)";
 			// 	let url_show_div = document.getElementById("url_show_div")
 			// 	url_show_div.style.borderColor = "var(--green)";
 			// 	url_show_div.style.backgroundColor = "white";
-			//
-			// 	document.getElementById("report_url").innerText =
-			// 			window.location.href + response.data.relative_url;
 			// }
 
 			// Test
 			let response = await axios.post("/finaliseReport");
 			if (response.data.success == "true") {
-				document.getElementById("report_url").innerText = window.location.href + response.data.report_url;
+				document.getElementById("report_url").innerText = response.data.report_url;
+				document.getElementById("report_url").href = response.data.report_url;
 			} else {
 				window.alert("Failed to load report");
 			}
+
 		}
 
 		/**

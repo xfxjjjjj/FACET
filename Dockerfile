@@ -20,6 +20,5 @@ EXPOSE 8000
 
 # Create a simple Flask app and Run the app
 WORKDIR /app
-COPY ./example_persistent_storage /csv-storage
 COPY ./src .
 CMD ["python", "app.py"]

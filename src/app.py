@@ -1,5 +1,6 @@
 import os
 import subprocess
+import csv
 from flask import Flask, jsonify, request, flash, redirect, url_for, render_template, send_from_directory
 from werkzeug.utils import secure_filename
 
@@ -14,16 +15,18 @@ def demo():
 def deliverIcons(name):
     return send_from_directory(app.config['UPLOAD_FOLDER'], name)
 
-@app.route("/saveFile", methods = ['POST'])
-def saveFile():
+@app.route("/saveCSV", methods = ['POST'])
+def saveCSV():
     uploadedFile = request.files['file']
     if (uploadedFile.filename != ''):
         cleanFileName = secure_filename(uploadedFile.filename)
-        uploadedFile.save(os.path.join(app.config["CSV_STORE"], cleanFileName))
-        return {
-            "success" : "true",
-            "relative_url" : os.path.join("csv", cleanFileName)
-        }
+        uploadedFile.save(os.path.join("/csv-storage/csv", cleanFileName))
+
+        #Thin slice 1.1, parsing CSV
+        with open(os.path.join("/csv-storage/csv", cleanFileName), newline='') as csvfile:
+            reader = csv.DictReader(csvfile)
+
+        return reader
     return {
         "success" : "false"
     }
