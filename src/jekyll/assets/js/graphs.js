@@ -80,8 +80,9 @@ function drawDoughnut(canvas) {
     };
 
 
-    canvas.style.width = '60em';
+    // canvas.style.width = '60em';
     // canvas.style.height = '20em';
+    Chart.defaults.font.size = 30;
 
     new Chart(
         canvas,
@@ -258,7 +259,7 @@ function drawNumberOfAnimals(canvas) {
         }
     }
 
-    Chart.defaults.font.size = 36;
+    Chart.defaults.font.size = 30;
 
     new Chart(
         canvas,
