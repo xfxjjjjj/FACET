@@ -56,9 +56,9 @@ def mkdtemp_alnum(dir=None, prefix='', suffix='', length=8):
 # Copy a markdown file into the report jekyll project and call jekyll to generate the report website
 def generate_report(
         markdown_file, # The path of the markdown file can be a relative or absolute path, ex ./example0/report.md
-        baseurl,
-        report_folder="/csv-storage/generated_html_reports/",
-        jekyll_path="./jekyll"
+        baseurl, # The baseurl that the reports will be served from
+        report_folder="/csv-storage/generated_html_reports/", # The folder where the finalised html css js files will be put
+        jekyll_path="./jekyll"  # The folder of the jekyll project
 ):
     if os.path.exists(os.path.join(jekyll_path, 'report.md')):
         logger.error(f'report.md in jekyll project already exists, skipping generation')
@@ -77,9 +77,11 @@ def generate_report(
     call_jekyll(
         jekyll_output_path=report_dir,
         jekyll_path=jekyll_path,
-        jekyll_baseurl=f'/r/{os.path.basename(report_dir)}',
+        jekyll_baseurl=os.path.join(baseurl, os.path.basename(report_dir)),
     )
     os.remove(os.path.join(jekyll_path, 'report.md'))
+
+    return os.path.basename(report_dir)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.DEBUG)
@@ -89,4 +91,3 @@ if __name__ == '__main__':
         report_folder="../generated_reports/",
         jekyll_path="../jekyll",
     )
-    # call_jekyll(jekyll_output_path="../jekyll/_site", jekyll_path="../jekyll")

@@ -4,6 +4,7 @@ import subprocess
 import csv
 from flask import Flask, jsonify, request, flash, redirect, url_for, render_template, send_from_directory
 from werkzeug.utils import secure_filename
+from python.jekyll_helpers import generate_report
 
 app = Flask(__name__)
 app.logger.setLevel(logging.DEBUG)
@@ -20,14 +21,21 @@ def deliverIcons(name):
 @app.route("/generateReport", methods = ['POST'])
 def generateReport():
     uploadedFile = request.files['file']
-    if (uploadedFile.filename != ''):
-        cleanFileName = secure_filename(uploadedFile.filename)
-        uploadedFile.save(os.path.join("/csv-storage/csv", cleanFileName))
+    if uploadedFile.filename == '':
         return {
-            "success" : "true"
+            "success": "false"
         }
+    cleanFileName = secure_filename(uploadedFile.filename)
+    uploadedFile.save(os.path.join("/csv-storage/csv", cleanFileName))
+    uuid = generate_report(
+        app.config["MARKDOWN_STORE"] + '/report.md',
+        '/r/',
+        app.config["HTML"],
+        './jekyll/'
+    )
     return {
-        "success" : "false"
+        "success" : "true",
+        "url" : uuid
     }
 
 # Processes reader and returns a dictionary
