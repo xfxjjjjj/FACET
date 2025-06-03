@@ -6,7 +6,7 @@ module Jekyll
         end
 
         def render(context)
-            "<span id=\"#{@text}\">#{@text}</span>"
+            "<span class=\"#{@text}\">#{@text}</span>"
         end
     end
 end

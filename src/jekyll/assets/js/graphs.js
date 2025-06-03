@@ -264,6 +264,9 @@ function drawNumberOfAnimals(canvas) {
     drawNumberOfAnimals(document.getElementById("animalCounts"))
 
     // Custom vars
-    document.getElementById("institution-name").innerHTML = "Oxford Brookes"
+    let elems = document.getElementsByClassName("institution-name")
+    for (var i = 0; i < elems.length; i++) {
+        elems[i].innerHTML = "Oxford Brookes"
+    }
 
 })();
