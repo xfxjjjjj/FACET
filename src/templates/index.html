@@ -65,11 +65,13 @@
 		document.getElementById("file").addEventListener("change", readUploadFile);
 		async function readUploadFile() {
 			const csv = document.getElementById("file").files[0];
+			const title = document.getElementById("title_of_report").value;
 
 			let toServer = new FormData();
 			toServer.append("file", csv);
+			toServer.append("institute", title)
 
-			let response1 = await axios.post('/saveCSV', toServer);
+			let response1 = await axios.post('/generateReport', toServer);
 			console.log(response1.data)
 			if (response1.data.success == "true") {
 				document.getElementById("upload_button").style.borderColor = "var(--green)";

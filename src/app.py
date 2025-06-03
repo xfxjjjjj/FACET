@@ -16,19 +16,16 @@ def demo():
 def deliverIcons(name):
     return send_from_directory(app.config['UPLOAD_FOLDER'], name)
 
-@app.route("/saveCSV", methods = ['POST'])
-def saveCSV():
+# Contain file and contain the title of the report
+@app.route("/generateReport", methods = ['POST'])
+def generateReport():
     uploadedFile = request.files['file']
     if (uploadedFile.filename != ''):
         cleanFileName = secure_filename(uploadedFile.filename)
         uploadedFile.save(os.path.join("/csv-storage/csv", cleanFileName))
-
-        #Thin slice 1.1, parsing CSV
-        with open(os.path.join("/csv-storage/csv", cleanFileName), newline='') as csvfile:
-            reader = csv.DictReader(csvfile)
-            dictionary = processReader(reader)
-
-        return {"success" : "true", "data" : dictionary}
+        return {
+            "success" : "true"
+        }
     return {
         "success" : "false"
     }
@@ -42,27 +39,18 @@ def processReader(reader):
 
     return dictionary
 
-# # Sends plain text, to be saved as Markdown to the Markdown store in persistent volume.
-# # For WALKING_SKELETON, this just calls Jekyll to build the Markdown
+@app.route('/data/<path:uuid>')
+def getCSV(uuid):
+    #Thin slice 1.1, parsing CSV
+    with open(os.path.join(app.config["CSV_STORE"], secure_filename(uuid)), newline='') as csvfile:
+        reader = csv.DictReader(csvfile)
+        dictionary = processReader(reader)
 
-# # { name, markdown, csv }
-@app.route("/finaliseReport", methods = ['POST'])
-def finaliseReport():
-    # os.chdir('/app/jekyll')
-    # subprocess.run("bundle exec jekyll build")
-    # os.chdir('/')
-    return {
-        "success" : "true",
-        "report_url" : os.path.join("report", "report.html")
-    }
+    return {"success" : "true", "data" : dictionary}
 
-@app.route('/csv/<path:name>')
-def getCSV(name):
-    return send_from_directory(app.config["CSV_STORE"], name)
-
-@app.route('/report/<path:name>')
-def getReport(name):
-    return render_template("report.html")
+@app.route('/r/<path:uuid_resource_path>')
+def getReport(uuid_resource_path):
+    return send_from_directory("/csv-storage/html", uuid_resource_path)
 
 # User saves edited markdown from the report editor
 # Markdown has to be saved into JEKYLL_STORE/posts
@@ -77,7 +65,7 @@ if __name__ == "__main__":
     app.config["VOLUME"] = '/csv-storage'
     app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
     app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
-    app.config["REPORT_STORE"] = app.config["VOLUME"] + '/report_store'
+    app.config["HTML"] = app.config["VOLUME"] + '/html'
     app.run(host="0.0.0.0", port=8000)
 
     # Create softlink from /app/jekyll/posts --> /csv-storage/markdown so Jekyll can view the markdown reports in persistent data
