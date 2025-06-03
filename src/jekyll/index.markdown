@@ -7,5 +7,3 @@ layout: default
 testing
 
 {% include_chart myChart!500!200 %}
-
-

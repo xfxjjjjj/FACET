@@ -1,3 +1,8 @@
+:root{
+    --red: rgb(191, 4, 14);
+    --green: rgb(0, 152, 114);
+}
+
 body{
     font-family: Arial;
 }
@@ -6,7 +11,7 @@ body{
     position: absolute;
     background-color: white;
     padding-left: 2vw;
-    padding-top: 1vw;
+    padding-top: 1vh;
 }
 
 #logo {
@@ -79,4 +84,66 @@ body{
     display: block;
     text-align: center;
     padding-left:30%;
+}
+
+#upload_data_div {
+    font-size: 1vw;
+    height:8vh;
+    width:auto;
+    padding-right:2vw;
+    display:inline-block;
+}
+
+#url_show_div {
+    background-color:lightgray;
+    padding-left:2vw;
+
+    display:inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40vw;
+    position:relative;
+    left:20vw;
+    height: 8vh;
+
+    text-align: center;
+    border: 2px solid var(--red);
+    border-radius: 1.5vh;
+
+    color: black;
+}
+
+#upload_button:hover {
+    background-color: lightsalmon !important;
+    cursor: pointer;
+}
+
+#upload_icon, #info_icon {
+    width:1.5vw;
+    display:inline-block;
+    position:relative;
+    top:-0.3vh;
+}
+
+#showUploadInfo:hover {
+    cursor:pointer;
+}
+
+#report_customisation_outer_div {
+    background-color: pink;
+    height:70vh;
+    width:92vw;
+
+    position:relative;
+    left:4vw;
+    top:30vh;
+}
+
+#title_of_report {
+    height: 8vh;
+    width: 50vw;
+    font-size:1.3vw;
+
+    border: 2px solid black;
+    display: block;
 }

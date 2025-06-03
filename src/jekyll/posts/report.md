@@ -3,7 +3,7 @@ layout: default
 title: Greenhouse Gas Assessment of Food Purchased by Oxford Brookes
 ---
 # Greenhouse Gas Assessment of Food Purchased by Oxford Brookes
-{: .title .wide-block }
+{: .title .wide-block .fill-dark .light-blue }
 
 # Introduction
 {: .wide-block }
@@ -13,7 +13,7 @@ consumption play a significant role
 in the escalating climate crisis.
 Recent studies show that the
 production of food accounts for
-19-29% of global greenhouse gas
+<mark>19-29%</mark> of global greenhouse gas
 (GHG) emissions.[^1]
 {: .left-block }
 
@@ -196,5 +196,94 @@ coming from animal based products
 and 7.19% coming from plant-based
 products.
 {: .right-block .left }
+
+### 50% Animal Products Reduction
+{: .right-block .left }
+
+If Oxford Brookes were to replace
+50% of their meat and dairy
+procurement with plant-based
+alternatives, this would lead to even
+greater annual savings of 136,128 kg
+CO2e, or a 41.81% reduction from
+the baseline. That’s equivalent to the
+carbon sequestered by 261 hectares
+of forest per year - or 417,600 trees.
+{: .right-block .left }
+
+# GHG Hotspots
+{: .middle-block }
+
+‘Hotspots’ are the 5 items in
+Oxford Brookes’ procurement
+which generate the highest
+emissions, providing a useful
+starting point for guiding
+procurement decision-making
+towards more sustainable
+practices. Together, these 5 items
+account for 58.57% of the total
+GHG emissions from Oxford
+Brookes’ procurement.
+{: .middle-block }
+
+This list consists exclusively of
+animal-based products, including
+lamb, beef, chicken and dairy
+milk, as these products have a
+high carbon intensity, and a high
+procurement weight.
+{: .middle-block }
+
+Measures to reduce food
+emissions must focus on limiting
+the procurement weight of both
+meat and dairy products, including
+substituting animal products with
+plant-based alternatives. Many of
+these hotspots can be considered
+low-hanging fruit, given there exist
+readily-available alternatives. For
+example, minced lamb could be
+switched out for British pulses,
+while dairy milk can be easily
+swapped for a plant-based option
+like oat milk.
+{: .middle-block }
+
+Replacing these 5 items with
+meat and dairy alternatives would
+reduce the overall emissions by
+52.44%, or 170,745 kg CO2e per
+year. This is equivalent to taking 61
+cars off the roads in the UK for a
+year.
+{: .middle-block }
+
+### Hotspots
+{: .right-block .left }
+
+<mark>A table!!</mark>
+{: .right-block .left }
+
+Table 1. GHG emissions hotspots in Oxford Brookes’ annual food procurement
+(scaled to reflect the average year).
+{: .right-block .left .fig }
+
+# Equivalent animals by food group
+{: .middle-block }
+
+{% include_chart animalCounts!500!500 %}
+
+The number of animal lives lost due
+to the studied period of Oxford
+Brookes’ procurement is equivalent
+to over 3,230 per year. This
+information is included as it could
+be helpful to justify the impacts of
+menu changes, particularly as ethics
+and animal welfare are becoming
+increasing concerns for consumers.
+{: .middle-block }
 
 <br />
