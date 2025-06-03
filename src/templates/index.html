@@ -71,22 +71,12 @@
 
 			let response1 = await axios.post('/saveCSV', toServer);
 			console.log(response1.data)
-			// if (response1.data.success == "true") {
-			// 	document.getElementById("upload_button").style.borderColor = "var(--green)";
-			// 	let url_show_div = document.getElementById("url_show_div")
-			// 	url_show_div.style.borderColor = "var(--green)";
-			// 	url_show_div.style.backgroundColor = "white";
-			// }
-
-			// Test
-			let response = await axios.post("/finaliseReport");
-			if (response.data.success == "true") {
-				document.getElementById("report_url").innerText = response.data.report_url;
-				document.getElementById("report_url").href = response.data.report_url;
-			} else {
-				window.alert("Failed to load report");
+			if (response1.data.success == "true") {
+				document.getElementById("upload_button").style.borderColor = "var(--green)";
+				let url_show_div = document.getElementById("url_show_div")
+				url_show_div.style.borderColor = "var(--green)";
+				url_show_div.style.backgroundColor = "white";
 			}
-
 		}
 
 		/**

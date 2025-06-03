@@ -25,16 +25,26 @@ def saveCSV():
         #Thin slice 1.1, parsing CSV
         with open(os.path.join("/csv-storage/csv", cleanFileName), newline='') as csvfile:
             reader = csv.DictReader(csvfile)
+            dictionary = processReader(reader)
 
-        return reader
+        return {"success" : "true", "data" : dictionary}
     return {
         "success" : "false"
     }
 
+# Processes reader and returns a dictionary
+def processReader(reader): 
+    dictionary = {"success" : "true"}
+    fieldnames = reader.fieldnames
+    for row in reader:
+        dictionary[row[fieldnames[0]]] = row
+
+    return dictionary
+
 # # Sends plain text, to be saved as Markdown to the Markdown store in persistent volume.
 # # For WALKING_SKELETON, this just calls Jekyll to build the Markdown
 
-# { name, markdown, csv }
+# # { name, markdown, csv }
 @app.route("/finaliseReport", methods = ['POST'])
 def finaliseReport():
     # os.chdir('/app/jekyll')
