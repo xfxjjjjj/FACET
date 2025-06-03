@@ -52,8 +52,6 @@ function drawDoughnut(canvas) {
         ]
     };
 
-    Chart.defaults.font.size = 36;
-
     const config = {
         type: 'doughnut',
         data: data,
@@ -64,11 +62,6 @@ function drawDoughnut(canvas) {
                 legend: {
                     position: 'top',
                     labels: {
-                        // This more specific font property overrides the global property
-                        font: {
-                            family: 'Arial',
-                            size: 14
-                        }
                     },
                 },
                 title: {
@@ -82,7 +75,6 @@ function drawDoughnut(canvas) {
 
     // canvas.style.width = '60em';
     // canvas.style.height = '20em';
-    Chart.defaults.font.size = 30;
 
     new Chart(
         canvas,
@@ -132,8 +124,6 @@ function drawHorizontalBar(canvas) {
             }
         ]
     };
-
-    Chart.defaults.font.size = 36;
 
     const config = {
         type: 'bar',
@@ -258,8 +248,6 @@ function drawNumberOfAnimals(canvas) {
             }
         }
     }
-
-    Chart.defaults.font.size = 30;
 
     new Chart(
         canvas,

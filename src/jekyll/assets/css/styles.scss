@@ -171,17 +171,18 @@ p {
 .middle-graph {
     display: block;
 
-    padding-left: 1%;
-    padding-right: 1%;
+    padding-left: 1vw;
+    padding-right: 1vw;
 
     // Small screens
-    max-width: 98%;
+    width: 98vw;
     max-height: 60vh;
+
+    margin: auto;
     object-fit: contain;
 
     // Large screens
     @media (min-width: 1200px) {
-        padding-left: calc(50vw - 400px);
-        padding-right: calc(50vw - 400px);
+        width: 800px;
     }
 }
