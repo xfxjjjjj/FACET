@@ -166,3 +166,23 @@ p {
         padding-bottom: 1em;
     }
 }
+
+// Graphs
+.middle-graph {
+    display: block;
+
+    padding-left: 1vw;
+    padding-right: 1vw;
+
+    // Small screens
+    width: 98vw;
+    max-height: 60vh;
+
+    margin: auto;
+    object-fit: contain;
+
+    // Large screens
+    @media (min-width: 1200px) {
+        width: 800px;
+    }
+}
