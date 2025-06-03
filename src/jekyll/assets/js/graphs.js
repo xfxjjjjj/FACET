@@ -263,4 +263,10 @@ function drawNumberOfAnimals(canvas) {
     drawHorizontalBar(document.getElementById("emissionsByStrategy"));
     drawNumberOfAnimals(document.getElementById("animalCounts"))
 
+    // Custom vars
+    let elems = document.getElementsByClassName("institution-name")
+    for (var i = 0; i < elems.length; i++) {
+        elems[i].innerHTML = "Oxford Brookes"
+    }
+
 })();
