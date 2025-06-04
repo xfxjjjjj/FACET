@@ -18,8 +18,6 @@ app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
 app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
 app.config["HTML"] = app.config["VOLUME"] + '/html'
 
-print("VOLUME is", app.config["VOLUME"])
-
 app.logger.setLevel(logging.DEBUG)
 
 @app.route("/")
