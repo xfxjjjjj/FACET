@@ -59,13 +59,13 @@
         </div>
 
         <div id="url_popup_window" class="popup_window">
-            <div id="url_show_div">
+            <div id="url_show_div" class="popup_info">
                 <a id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
             </div>
         </div>
 
         <div id="info_popup_window" class="popup_window">
-            <div id="info">
+            <div id="info_text_window" class="popup_info">
                 <p style="font-size:1vw; color:black; text-decoration: none">Some explanation for the input data</p>
             </div>
         </div>
@@ -160,7 +160,8 @@
             document.getElementById("main_window").style.filter = "blur(10px)";
 
             // Show pop up window
-            document.getElementById("info_popup_window").style.display = ""
+            document.getElementById("info_popup_window").style.display = "block"
+            document.getElementById("info_text_window").style.display = "block"
         }
 
         function infoWindowHide() {

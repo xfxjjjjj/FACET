@@ -153,26 +153,7 @@ body{
 }
 
 #url_show_div {
-    background-color:lightgray;
-
-    padding-left:2vw;
-
     display:none;
-    z-index:10000;
-    align-items: center;
-    justify-content: center;
-    width: 40vw;
-    height: 8vh;
-
-    position:relative;
-    left:20vw;
-    top:30vh;
-
-    text-align: center;
-    border: 2px solid var(--red);
-    border-radius: 1.5vh;
-
-    color: black;
 }
 
 .popup_window {
@@ -185,4 +166,30 @@ body{
     overflow:scroll;
     width:100vw;
     height:100vh;
+
+    display: none;
+}
+
+.popup_info {
+    background-color:lightgray;
+
+    z-index:10000;
+    align-items: center;
+    justify-content: center;
+    width: 40vw;
+    height: 10vh;
+
+    position:absolute;
+    left:30vw;
+    top:30vh;
+
+    text-align: center;
+    border: 2px solid var(--red);
+    border-radius: 1.5vh;
+
+    color: black;
+}
+
+#info_text_window {
+    display: none;
 }
