@@ -1,11 +1,45 @@
 :root{
-    --red: rgb(191, 4, 14);
-    --green: rgb(0, 152, 114);
+    --red: #C33C54;
+    --green: #609515;
     --lightgreen: lightgreen;
 }
 
+/* DEFAULTS */
+
 body{
-    font-family: Arial;
+    font-family: 'Arvo', Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    background-color: #F5F5F5;
+    color: #1C0F13;
+}
+
+a {
+    color: #00A9A5;
+}
+
+h1, h2, h3, h4, h5 {
+    color: #0B5351;
+}
+
+img {
+    width: 100%;
+}
+
+.green {
+    color: var(--green);
+}
+
+/* Main window padding */
+#main_window {
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+}
+@media (min-width: 1200px) {
+  #main_window {
+    padding-left: calc(50vw - 400px);
+    padding-right: calc(50vw - 400px);
+  }
 }
 
 #navbar {
@@ -103,8 +137,8 @@ body{
 #upload_icon, #info_icon {
     width:1.5vw;
     display:inline-block;
-    position:relative;
-    top:-0.3vh;
+    position: relative;
+    top: 5px;
 }
 
 #showUploadInfo:hover {
@@ -129,15 +163,13 @@ body{
 
     border: 2px solid var(--red);
     display: block;
+
+    padding-left: 15px;
 }
 
 #finalise_report_button {
     position:relative;
     padding-top:3vh;
-    left:15vw;
-    top:5vh;
-    border-radius:min(10vw, 10vh);
-    background-color: white;
     border: 2px solid black;
     padding: 1vh 4vw;
 }

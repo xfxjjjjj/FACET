@@ -269,4 +269,17 @@ function drawNumberOfAnimals(canvas) {
         elems[i].innerHTML = "Oxford Brookes"
     }
 
+    // -- DATA PROCESSING --
+
+    // Get UUID from URL
+    let uuid = (new URL(window.location.href))
+            .pathname.split("/")[2];
+    // Get data from server
+    let response = await axios.get("/data/" + uuid);
+    console.log(response);
+    let data = response.data.data;
+    console.log(data);
+
+
+
 })();
