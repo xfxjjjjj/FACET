@@ -22,4 +22,4 @@ EXPOSE 8000
 # Create a simple Flask app and Run the app
 WORKDIR /app
 COPY ./src .
-CMD ["python", "app.py"]
+CMD ["python3", "app.py"]
