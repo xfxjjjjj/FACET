@@ -25,14 +25,13 @@ def generateReport():
         return {
             "success": "false"
         }
-    cleanFileName = secure_filename(uploadedFile.filename)
-    uploadedFile.save(os.path.join("/csv-storage/csv", cleanFileName))
     uuid = generate_report(
         app.config["MARKDOWN_STORE"] + '/report.md',
         '/r/',
         app.config["HTML"],
         './jekyll/'
     )
+    uploadedFile.save(os.path.join("/csv-storage/csv", uuid))
     return {
         "success" : "true",
         "url" : uuid
@@ -75,9 +74,6 @@ if __name__ == "__main__":
     app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
     app.config["HTML"] = app.config["VOLUME"] + '/html'
     app.run(host="0.0.0.0", port=8000)
-
-    # Create softlink from /app/jekyll/posts --> /csv-storage/markdown so Jekyll can view the markdown reports in persistent data
-    # os.symlink("/app/jekyll/posts", app.config["MARKDOWN_STORE"])
 
     # When Markdown uploaded from front-end, save to /csv-storage/markdown, and call Jekyll to produce the HTML files
 
