@@ -1,12 +1,25 @@
-import os
-import logging
-import subprocess
 import csv
-from flask import Flask, jsonify, request, flash, redirect, url_for, render_template, send_from_directory
+import logging
+import os
+
+from flask import Flask, request, render_template, send_from_directory
 from werkzeug.utils import secure_filename
+
 from python.jekyll_helpers import generate_report
 
 app = Flask(__name__)
+
+# Default application settings
+app.config["VOLUME"] = '/csv-storage'
+# Local application settings
+app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
+# Derived settings from either the default configuration or local configuration
+app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
+app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
+app.config["HTML"] = app.config["VOLUME"] + '/html'
+
+print("VOLUME is", app.config["VOLUME"])
+
 app.logger.setLevel(logging.DEBUG)
 
 @app.route("/")
@@ -65,14 +78,7 @@ def getReport(uuid_resource_path):
 
 # Access report -> take HTML from report_store, which fetches data from here
 
-
-
 if __name__ == "__main__":
-    app.config.from_prefixed_env()
-    app.config["VOLUME"] = '/csv-storage'
-    app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
-    app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
-    app.config["HTML"] = app.config["VOLUME"] + '/html'
     app.run(host="0.0.0.0", port=8000)
 
     # When Markdown uploaded from front-end, save to /csv-storage/markdown, and call Jekyll to produce the HTML files

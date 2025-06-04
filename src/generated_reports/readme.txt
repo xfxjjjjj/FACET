@@ -1,2 +1,0 @@
-This is the folder where running jekyll helpers puts generated reports in. It is in gitignore so none of the generated
-reports should be commited but please do not put things in this folder as they might be overridden.
