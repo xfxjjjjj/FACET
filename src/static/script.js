@@ -39,7 +39,7 @@ async function submit() {
 
     let toServer = new FormData();
     toServer.append("file", csv);
-    toServer.append("institute", title);
+    toServer.append("name", title);
 
     let response1 = await axios.post('/generateReport', toServer);
     console.log(response1.data)

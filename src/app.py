@@ -1,3 +1,4 @@
+import json
 import csv
 import logging
 import os
@@ -12,7 +13,7 @@ app = Flask(__name__)
 # Default application settings
 app.config["VOLUME"] = '/csv-storage'
 # Local application settings
-app.config.from_envvar("APPLICATION_SETTINGS")
+app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
 # Derived settings from either the default configuration or local configuration
 app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
 app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
@@ -34,18 +35,30 @@ def deliverIcons(name):
 # Contain file and contain the title of the report
 @app.route("/generateReport", methods = ['POST'])
 def generateReport():
+    # Verifies that the file sent to us is valid
     uploadedFile = request.files['file']
     if uploadedFile.filename == '':
         return {
             "success": "false"
         }
+
+    # Generate the report using a static template markdown file
     uuid = generate_report(
         app.config["MARKDOWN_STORE"] + '/report.md',
         '/r/',
         app.config["HTML"],
-        './jekyll/'
+        '/app/jekyll/'
     )
+
+    # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
     uploadedFile.save(os.path.join(app.config["CSV_STORE"], uuid + ".csv"))
+
+    # Save the report name and associate it with this UUID
+    metadata = {
+        "name" : request.form.get('name'),
+    }
+    json.dump(metadata, open('/csv-storage/html/' + uuid + '/metadata.json', 'x'))
+
     return {
         "success" : "true",
         "url" : uuid

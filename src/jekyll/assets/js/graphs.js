@@ -263,12 +263,6 @@ function drawNumberOfAnimals(canvas) {
     drawHorizontalBar(document.getElementById("emissionsByStrategy"));
     drawNumberOfAnimals(document.getElementById("animalCounts"))
 
-    // Custom vars
-    let elems = document.getElementsByClassName("institution-name")
-    for (var i = 0; i < elems.length; i++) {
-        elems[i].innerHTML = "Oxford Brookes"
-    }
-
     // -- DATA PROCESSING --
 
     // Get UUID from URL
@@ -279,6 +273,22 @@ function drawNumberOfAnimals(canvas) {
     console.log(response);
     let data = response.data.data;
     console.log(data);
+
+    // Get title from metadata
+    fetch('metadata.json')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        // Replace institution-name with the one provided
+        let elems = document.getElementsByClassName("institution-name")
+        for (var i = 0; i < elems.length; i++) {
+            elems[i].innerHTML = data.name;
+        }})
+    .catch(error => console.error('Failed to fetch data:', error));
 
 
 

@@ -5,6 +5,7 @@ This project is a flask webapp.
 ### Getting started
 To get started locally create a python virtual environment and install the requirements.
 ```bash
+
 python -m venv .venv 
 source .venv/bin/activate
 pip install -r requirements.txt 
@@ -12,6 +13,7 @@ pip install -r requirements.txt
 
 ### Hosting the app locally 
 ```bash
+
 source .venv/bin/activate 
 export APPLICATION_SETTINGS=./local_configuration.py
 flask run
