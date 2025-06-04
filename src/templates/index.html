@@ -61,12 +61,15 @@
         <div id="url_popup_window" class="popup_window">
             <div id="url_show_div" class="popup_info">
                 <a id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
+                <br>
+                <button id="url_popup_close">Return</button>
             </div>
         </div>
 
         <div id="info_popup_window" class="popup_window">
             <div id="info_text_window" class="popup_info">
                 <p style="font-size:1vw; color:black; text-decoration: none">Some explanation for the input data</p>
+                <button id="info_popup_close">Return</button>
             </div>
         </div>
 	</body>
@@ -74,8 +77,9 @@
 	<script>
         document.getElementById("file").addEventListener("change", checkFileUploaded);
         document.getElementById("file").addEventListener("click", checkFileUploaded);
-        document.getElementById("title_of_report").addEventListener("selectionchange", checkTitleDefined)
-        document.getElementById("finalise_report_button").addEventListener("click", submit)
+        document.getElementById("title_of_report").addEventListener("selectionchange", checkTitleDefined);
+        document.getElementById("finalise_report_button").addEventListener("click", submit);
+        document.getElementById("info_icon").addEventListener("click", infoWindowShow);
 
         function checkTitleDefined() {
             const title = document.getElementById("title_of_report").value;
@@ -136,14 +140,14 @@
             document.getElementById("report_url").innerText = url;
             document.getElementById("report_url").href = url;
 
-            document.getElementById("url_popup_window").addEventListener("click", URLWindowHide)
+            document.getElementById("url_popup_close").addEventListener("click", URLWindowHide);
         }
 
         function URLWindowHide() {
             console.log("closing popup")
 
             // Remove event listener
-            document.getElementById("url_popup_window").removeEventListener("click", URLWindowHide);
+            document.getElementById("url_popup_close").removeEventListener("click", URLWindowHide);
 
             // Unblur main window
             document.getElementById("main_window").style.filter = "none";
@@ -153,19 +157,27 @@
             document.getElementById("url_show_div").style.display = "none";
         }
 
-        document.getElementById("infoWindowShow").addEventListener("click", infoWindowShow)
-
 		function infoWindowShow() {
             // Blur main window
             document.getElementById("main_window").style.filter = "blur(10px)";
 
             // Show pop up window
-            document.getElementById("info_popup_window").style.display = "block"
-            document.getElementById("info_text_window").style.display = "block"
+            document.getElementById("info_popup_window").style.display = "block";
+            document.getElementById("info_text_window").style.display = "block";
+
+            // Add escape path
+            document.getElementById("info_popup_close").addEventListener("click", infoWindowHide);
         }
 
         function infoWindowHide() {
+            // Unblur main window
+            document.getElementById("main_window").style.filter = "none";
 
+            // Hide pop up window
+            document.getElementById("info_popup_window").style.display = "none";
+            document.getElementById("info_text_window").style.display = "none";
+
+            document.getElementById("info_popup_close").removeEventListener("click", infoWindowHide);
         }
 	</script>
 </html>
