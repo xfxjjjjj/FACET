@@ -169,15 +169,24 @@ img {
 
 #finalise_report_button {
     position:relative;
+}
+
+.clickable {
     padding-top:3vh;
     border: 2px solid black;
     padding: 1vh 4vw;
 }
 
-#finalise_report_button:hover {
+.clickable:hover {
     cursor:pointer;
     border-color:var(--green);
     background-color: var(--lightgreen);
+}
+
+#customiseReportButton {
+    position:relative;
+    top: 10px;
+    padding: 4px 4px;
 }
 
 #url_popup_window {

@@ -25,8 +25,12 @@ app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
 app.logger.info(f'HTML VOLUME at "{app.config["HTML"]}"')
 
 @app.route("/")
-def demo():
+def index():
     return render_template('index.html')
+
+@app.route("/customiseReport")
+def customiseReport():
+    return render_template('customiseReport.html')
 
 @app.route("/icons/<path:name>")
 def deliverIcons(name):
