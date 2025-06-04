@@ -54,5 +54,6 @@ async function submit() {
 }
 
 function copyReportURL() {
-    navigator.clipboard.writeText(window.location.href);
+    navigator.clipboard.writeText(reportURL);
+    console.log("Copying " + reportURL + " to clipboard");
 }
