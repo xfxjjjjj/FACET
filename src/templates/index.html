@@ -108,15 +108,16 @@
             <h2>4. Upload the data</h2>
 
             <p>
-                If you used our example spreadsheet, the Format For Upload sheet should already
+                <!-- If you used our example spreadsheet, the Format For Upload sheet should already
                 be formatted and populated for our tool. Otherwise, you need to format your data like
-                this picture:
+                this picture: -->
+                To use our tool, you need to format your data like this picture:
             </p>
 
             <img src="{{url_for('static', filename='input_data_template.png')}}"/>
 
             <p>
-                Download this example <a href="{{url_for('static', filename='template_for_input_data.csv')}}" target="_blank">here</a>. 
+                You can <a href="{{url_for('static', filename='template_for_input_data.csv')}}" target="_blank">download this example here</a>. 
                 You can export these final numbers as a csv from your sheet and upload it here:
             </p>
 
@@ -186,7 +187,7 @@
 
         <!-- <div id="url_popup_window" class="popup_window">
             <div id="url_show_div" class="popup_info">
-                <a id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
+                  id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
                 <br>
                 <button id="url_popup_close">Return</button>
             </div>
