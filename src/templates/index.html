@@ -17,55 +17,97 @@
 	</head>
 	
 	<body style="background-color:white;">
-		<div id="navbar">
-			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
-		</div>
+{#		<div id="navbar">#}
+{#			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">#}
+{#		</div>#}
 
-		<div style="
-			position: absolute;
-    		top:10vh;
-    		left:20vw;
-		">
-			<div id="upload_data_div">
-				<label for="file" style="
-					display:inline-block;
-				">
-					<div id ="upload_button" style="
-						background-color: lightgray;
-						padding: 0 2vw;
-						border-radius:1.5vh;
-						border: 2px solid var(--red);
-					">
-						<img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
-						<p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
-					</div>
-				</label>
-				<input type="file" id="file" name="avatar" accept=".csv" style="display:none">
+        <div id="main_window">
+            <div style="
+                padding-top:10vh;
+                padding-left:4vw;
+            ">
+                <div id="upload_data_div">
+                    <label for="file" style="
+                        display:inline-block;
+                    ">
+                        <div id ="upload_button" style="
+                            background-color: lightgray;
+                            padding: 0 2vw;
+                            border-radius:1.5vh;
+                            border: 2px solid var(--red);
+                        ">
+                            <img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
+                            <p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
+                        </div>
+                    </label>
+                    <input type="file" id="file" name="avatar" accept=".csv" style="display:none">
 
-				<button id="showUploadInfo" onchange="showUploadInfo" style="
-					background-color: transparent;
-					border: none;
-					margin-left: 1.3vw;
-				">
-					<img src="{{url_for('static', filename='icons/info.png')}}" id="info_icon">
-				</button>
-			</div>
+                    <button id="showUploadInfo" onchange="showUploadInfo" style="
+                        background-color: transparent;
+                        border: none;
+                        margin-left: 1.3vw;
+                    ">
+                        <img src="{{url_for('static', filename='icons/info.png')}}" id="info_icon">
+                    </button>
+                </div>
+            </div>
 
-			<div id="url_show_div">
-				<a id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
-			</div>
-		</div>
+            <div id="report_customisation_outer_div">
+                <input type="text" id="title_of_report" placeholder="Title of Report" onclick="titleCheckFilledIn">
+                <button id="finalise_report_button">Create Report!</button>
+            </div>
+        </div>
 
-		<div id="report_customisation_outer_div">
-			<input type="text" id="title_of_report" placeholder="Title of Report" onclick="titleCheckFilledIn">
-		</div>
+        <div id="url_popup_window" class="popup_window">
+            <div id="url_show_div">
+                <a id="report_url" style="font-size:1vw; color:black; text-decoration: none" href="">Enter this URL to see the report</a>
+            </div>
+        </div>
+
+        <div id="info_popup_window" class="popup_window">
+            <div id="info">
+                <p style="font-size:1vw; color:black; text-decoration: none">Some explanation for the input data</p>
+            </div>
+        </div>
 	</body>
 	
 	<script>
-		document.getElementById("file").addEventListener("change", readUploadFile);
-		async function readUploadFile() {
+        document.getElementById("file").addEventListener("change", checkFileUploaded);
+        document.getElementById("file").addEventListener("click", checkFileUploaded);
+        document.getElementById("title_of_report").addEventListener("selectionchange", checkTitleDefined)
+        document.getElementById("finalise_report_button").addEventListener("click", submit)
+
+        function checkTitleDefined() {
+            const title = document.getElementById("title_of_report").value;
+            if (title !== null && title !== undefined && title !== "") {
+                document.getElementById("title_of_report").style.borderColor = "var(--green)"
+            } else {
+                document.getElementById("title_of_report").style.borderColor = "var(--red)"
+            }
+        }
+
+        function checkFileUploaded() {
+            console.log("Checking if file uploaded")
+            const csv = document.getElementById("file").files[0];
+            if (csv != null) {
+                console.log("File uploaded")
+                document.getElementById("upload_button").style.borderColor = "var(--green)"
+            }
+        }
+
+		async function submit() {
 			const csv = document.getElementById("file").files[0];
 			const title = document.getElementById("title_of_report").value;
+
+			if (title === "") {
+                window.alert("Please provide the title of the report")
+                return
+            }
+
+            if (csv === null) {
+                console.log("Please upload CSV data")
+                return
+            }
 
 			let toServer = new FormData();
 			toServer.append("file", csv);
@@ -74,18 +116,55 @@
 			let response1 = await axios.post('/generateReport', toServer);
 			console.log(response1.data)
 			if (response1.data.success == "true") {
-				document.getElementById("upload_button").style.borderColor = "var(--green)";
-				let url_show_div = document.getElementById("url_show_div")
-				url_show_div.style.borderColor = "var(--green)";
-				url_show_div.style.backgroundColor = "white";
+                // Show the URL display window
+                URLWindowShow(response1.data.url)
 			}
 		}
 
-		/**
-		 * Placeholder, which triggers an example report to be finalised
-		 */
-		async function titleCheckFilledIn() {
+        function URLWindowShow(url) {
+            // Blur the main window
+            document.getElementById("main_window").style.filter = "blur(10px)";
 
-		}
+            // Show the pop up window
+            document.getElementById("url_popup_window").style.display = "block";
+            document.getElementById("url_show_div").style.display = "flex";
+
+            trueURL = url;
+            if (trueURL == null) {
+                trueURL = "No URL available due to server error";
+            }
+            document.getElementById("report_url").innerText = url;
+            document.getElementById("report_url").href = url;
+
+            document.getElementById("url_popup_window").addEventListener("click", URLWindowHide)
+        }
+
+        function URLWindowHide() {
+            console.log("closing popup")
+
+            // Remove event listener
+            document.getElementById("url_popup_window").removeEventListener("click", URLWindowHide);
+
+            // Unblur main window
+            document.getElementById("main_window").style.filter = "none";
+
+            // Make main window clickable again
+            document.getElementById("url_popup_window").style.display = "none";
+            document.getElementById("url_show_div").style.display = "none";
+        }
+
+        document.getElementById("infoWindowShow").addEventListener("click", infoWindowShow)
+
+		function infoWindowShow() {
+            // Blur main window
+            document.getElementById("main_window").style.filter = "blur(10px)";
+
+            // Show pop up window
+            document.getElementById("info_popup_window").style.display = ""
+        }
+
+        function infoWindowHide() {
+
+        }
 	</script>
 </html>

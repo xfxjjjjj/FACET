@@ -48,7 +48,7 @@ def processReader(reader):
     return dictionary
 
 @app.route('/data/<path:uuid>')
-def getCSV(uuid):
+def getData(uuid):
     #Thin slice 1.1, parsing CSV
     with open(os.path.join(app.config["CSV_STORE"], secure_filename(uuid)), newline='') as csvfile:
         reader = csv.DictReader(csvfile)
