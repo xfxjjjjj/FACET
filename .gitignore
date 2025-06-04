@@ -7,3 +7,6 @@ vendor
 .DS_Store
 /generated_reports/
 reload_docker.sh
+
+# python install
+venv
