@@ -12,13 +12,16 @@ app = Flask(__name__)
 # Default application settings
 app.config["VOLUME"] = '/csv-storage'
 # Local application settings
-app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
+app.config.from_envvar("APPLICATION_SETTINGS")
 # Derived settings from either the default configuration or local configuration
 app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
 app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
 app.config["HTML"] = app.config["VOLUME"] + '/html'
 
 app.logger.setLevel(logging.DEBUG)
+
+app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
+app.logger.info(f'HTML VOLUME at "{app.config["HTML"]}"')
 
 @app.route("/")
 def demo():
@@ -42,7 +45,7 @@ def generateReport():
         app.config["HTML"],
         './jekyll/'
     )
-    uploadedFile.save(os.path.join("/csv-storage/csv", uuid))
+    uploadedFile.save(os.path.join(app.config["CSV_STORE"], uuid + ".csv"))
     return {
         "success" : "true",
         "url" : uuid
@@ -60,7 +63,7 @@ def processReader(reader):
 @app.route('/data/<path:uuid>')
 def getData(uuid):
     #Thin slice 1.1, parsing CSV
-    with open(os.path.join(app.config["CSV_STORE"], secure_filename(uuid)), newline='') as csvfile:
+    with open(os.path.join(app.config["CSV_STORE"], secure_filename(uuid) + '.csv'), newline='') as csvfile:
         reader = csv.DictReader(csvfile)
         dictionary = processReader(reader)
 
@@ -68,7 +71,7 @@ def getData(uuid):
 
 @app.route('/r/<path:uuid_resource_path>')
 def getReport(uuid_resource_path):
-    return send_from_directory("/csv-storage/html", uuid_resource_path)
+    return send_from_directory(app.config["HTML"], uuid_resource_path)
 
 # User saves edited markdown from the report editor
 # Markdown has to be saved into JEKYLL_STORE/posts

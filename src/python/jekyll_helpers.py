@@ -10,7 +10,7 @@ def create_temp_jekyll_config(destination_path, jekyll_path="./jekyll"):
     jekyll_config_path = os.path.join(jekyll_path, '_config.yml')
     with open(jekyll_config_path, 'r') as src_file:
         content = src_file.read()
-    content += f'\ndestination: "{destination_path}"'
+    content += f'\ndestination: "{os.path.abspath(destination_path)}"'
     # Write config file into a temporary file
     fd, path = tempfile.mkstemp(prefix='', suffix='_config.yml', dir='/tmp')
     with os.fdopen(fd, 'w') as tmp_jekyll_config:
