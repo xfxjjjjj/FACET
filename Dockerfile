@@ -1,5 +1,8 @@
 FROM ruby:3.2-slim-bullseye
 
+# Create an appuser
+RUN adduser --disabled-password --gecos '' appuser
+
 # Installing Python and flask
 WORKDIR /app
 RUN apt update
@@ -10,7 +13,6 @@ RUN pip3 install flask
 
 # Install jekyll
 RUN gem install jekyll bundler
-
 WORKDIR /app/jekyll
 COPY ./src/jekyll .
 RUN bundle install
@@ -22,4 +24,7 @@ EXPOSE 8000
 # Create a simple Flask app and Run the app
 WORKDIR /app
 COPY ./src .
+# Give user permissions to modify data
+RUN chown -R appuser:appuser /app/jekyll
+USER appuser
 CMD ["/venv/bin/python", "app.py"]
