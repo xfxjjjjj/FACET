@@ -1,12 +1,28 @@
-import os
-import logging
-import subprocess
+import json
 import csv
-from flask import Flask, jsonify, request, flash, redirect, url_for, render_template, send_from_directory
+import logging
+import os
+
+from flask import Flask, request, render_template, send_from_directory
 from werkzeug.utils import secure_filename
 
+from python.jekyll_helpers import generate_report
+
 app = Flask(__name__)
+
+# Default application settings
+app.config["VOLUME"] = '/csv-storage'
+# Local application settings
+app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
+# Derived settings from either the default configuration or local configuration
+app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
+app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
+app.config["HTML"] = app.config["VOLUME"] + '/html'
+
 app.logger.setLevel(logging.DEBUG)
+
+app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
+app.logger.info(f'HTML VOLUME at "{app.config["HTML"]}"')
 
 @app.route("/")
 def demo():
@@ -16,21 +32,36 @@ def demo():
 def deliverIcons(name):
     return send_from_directory(app.config['UPLOAD_FOLDER'], name)
 
-@app.route("/saveCSV", methods = ['POST'])
-def saveCSV():
+# Contain file and contain the title of the report
+@app.route("/generateReport", methods = ['POST'])
+def generateReport():
+    # Verifies that the file sent to us is valid
     uploadedFile = request.files['file']
-    if (uploadedFile.filename != ''):
-        cleanFileName = secure_filename(uploadedFile.filename)
-        uploadedFile.save(os.path.join("/csv-storage/csv", cleanFileName))
+    if uploadedFile.filename == '':
+        return {
+            "success": "false"
+        }
 
-        #Thin slice 1.1, parsing CSV
-        with open(os.path.join("/csv-storage/csv", cleanFileName), newline='') as csvfile:
-            reader = csv.DictReader(csvfile)
-            dictionary = processReader(reader)
+    # Generate the report using a static template markdown file
+    uuid = generate_report(
+        app.config["MARKDOWN_STORE"] + '/report.md',
+        '/r/',
+        app.config["HTML"],
+        '/app/jekyll/'
+    )
 
-        return {"success" : "true", "data" : dictionary}
+    # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
+    uploadedFile.save(os.path.join(app.config["CSV_STORE"], uuid + ".csv"))
+
+    # Save the report name and associate it with this UUID
+    metadata = {
+        "name" : request.form.get('name'),
+    }
+    json.dump(metadata, open('/csv-storage/html/' + uuid + '/metadata.json', 'x'))
+
     return {
-        "success" : "false"
+        "success" : "true",
+        "url" : uuid
     }
 
 # Processes reader and returns a dictionary
@@ -42,27 +73,18 @@ def processReader(reader):
 
     return dictionary
 
-# # Sends plain text, to be saved as Markdown to the Markdown store in persistent volume.
-# # For WALKING_SKELETON, this just calls Jekyll to build the Markdown
+@app.route('/data/<path:uuid>')
+def getData(uuid):
+    #Thin slice 1.1, parsing CSV
+    with open(os.path.join(app.config["CSV_STORE"], secure_filename(uuid) + '.csv'), newline='') as csvfile:
+        reader = csv.DictReader(csvfile)
+        dictionary = processReader(reader)
 
-# # { name, markdown, csv }
-@app.route("/finaliseReport", methods = ['POST'])
-def finaliseReport():
-    # os.chdir('/app/jekyll')
-    # subprocess.run("bundle exec jekyll build")
-    # os.chdir('/')
-    return {
-        "success" : "true",
-        "report_url" : os.path.join("report", "report.html")
-    }
+    return {"success" : "true", "data" : dictionary}
 
-@app.route('/csv/<path:name>')
-def getCSV(name):
-    return send_from_directory(app.config["CSV_STORE"], name)
-
-@app.route('/report/<path:name>')
-def getReport(name):
-    return render_template("report.html")
+@app.route('/r/<path:uuid_resource_path>')
+def getReport(uuid_resource_path):
+    return send_from_directory(app.config["HTML"], uuid_resource_path)
 
 # User saves edited markdown from the report editor
 # Markdown has to be saved into JEKYLL_STORE/posts
@@ -70,18 +92,8 @@ def getReport(name):
 
 # Access report -> take HTML from report_store, which fetches data from here
 
-
-
 if __name__ == "__main__":
-    app.config.from_prefixed_env()
-    app.config["VOLUME"] = '/csv-storage'
-    app.config["CSV_STORE"] = app.config["VOLUME"] + '/csv'
-    app.config["MARKDOWN_STORE"] = app.config["VOLUME"] + '/markdown'
-    app.config["REPORT_STORE"] = app.config["VOLUME"] + '/report_store'
     app.run(host="0.0.0.0", port=8000)
-
-    # Create softlink from /app/jekyll/posts --> /csv-storage/markdown so Jekyll can view the markdown reports in persistent data
-    # os.symlink("/app/jekyll/posts", app.config["MARKDOWN_STORE"])
 
     # When Markdown uploaded from front-end, save to /csv-storage/markdown, and call Jekyll to produce the HTML files
 

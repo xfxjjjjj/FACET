@@ -1,10 +1,45 @@
 :root{
-    --red: rgb(191, 4, 14);
-    --green: rgb(0, 152, 114);
+    --red: #C33C54;
+    --green: #609515;
+    --lightgreen: lightgreen;
 }
 
+/* DEFAULTS */
+
 body{
-    font-family: Arial;
+    font-family: 'Arvo', Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    background-color: #F5F5F5;
+    color: #1C0F13;
+}
+
+a {
+    color: #00A9A5;
+}
+
+h1, h2, h3, h4, h5 {
+    color: #0B5351;
+}
+
+img {
+    width: 100%;
+}
+
+.green {
+    color: var(--green);
+}
+
+/* Main window padding */
+#main_window {
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+}
+@media (min-width: 1200px) {
+  #main_window {
+    padding-left: calc(50vw - 400px);
+    padding-right: calc(50vw - 400px);
+  }
 }
 
 #navbar {
@@ -94,25 +129,6 @@ body{
     display:inline-block;
 }
 
-#url_show_div {
-    background-color:lightgray;
-    padding-left:2vw;
-
-    display:inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40vw;
-    position:relative;
-    left:20vw;
-    height: 8vh;
-
-    text-align: center;
-    border: 2px solid var(--red);
-    border-radius: 1.5vh;
-
-    color: black;
-}
-
 #upload_button:hover {
     background-color: lightsalmon !important;
     cursor: pointer;
@@ -121,8 +137,8 @@ body{
 #upload_icon, #info_icon {
     width:1.5vw;
     display:inline-block;
-    position:relative;
-    top:-0.3vh;
+    position: relative;
+    top: 5px;
 }
 
 #showUploadInfo:hover {
@@ -130,13 +146,14 @@ body{
 }
 
 #report_customisation_outer_div {
-    background-color: pink;
+    background-color: transparent;
     height:70vh;
     width:92vw;
 
     position:relative;
-    left:4vw;
-    top:30vh;
+    top:10vh;
+
+    margin:auto;
 }
 
 #title_of_report {
@@ -144,6 +161,67 @@ body{
     width: 50vw;
     font-size:1.3vw;
 
-    border: 2px solid black;
+    border: 2px solid var(--red);
     display: block;
+
+    padding-left: 15px;
+}
+
+#finalise_report_button {
+    position:relative;
+    padding-top:3vh;
+    border: 2px solid black;
+    padding: 1vh 4vw;
+}
+
+#finalise_report_button:hover {
+    cursor:pointer;
+    border-color:var(--green);
+    background-color: var(--lightgreen);
+}
+
+#url_popup_window {
+    display:none;
+}
+
+#url_show_div {
+    display:none;
+}
+
+.popup_window {
+    z-index:10000;
+
+    position:absolute;
+    top:0;
+    left:0;
+
+    overflow:scroll;
+    width:100vw;
+    height:100vh;
+
+    display: none;
+}
+
+.popup_info {
+    background-color:lightgray;
+
+    z-index:10000;
+    align-items: center;
+    justify-content: center;
+    width: 40vw;
+    height: 30vh;
+
+    position:absolute;
+    left:30vw;
+    top:30vh;
+
+    text-align: center;
+    border: 2px solid var(--red);
+    border-radius: 1.5vh;
+
+    color: black;
+}
+
+#info_text_window {
+    display: none;
 }
