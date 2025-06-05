@@ -46,7 +46,7 @@ async function submit() {
     console.log(response1.data)
     if (response1.data.success == "true") {
         // Show the URL display window
-        reportURL = window.location.href + "r/" + response1.data.url + "/report.html";
+        reportURL = window.location.href + "r/" + response1.data.url;
         document.getElementById("report_url").href = reportURL;
         let elem = document.getElementById("display_report_url");
         elem.href = reportURL;

@@ -45,8 +45,9 @@ def deliverIcons(name):
     return send_from_directory(app.config['UPLOAD_FOLDER'], name)
 
 @app.route('/r/<path:uuid_resource_path>')
-def getReport(uuid_resource_path):
-    return send_from_directory(app.config["HTML"], uuid_resource_path)
+@app.route('/r/<path:uuid_resource_path>/<path:file>')
+def getReport(uuid_resource_path, file='report.html'):
+    return send_from_directory(app.config["HTML"], os.path.join(uuid_resource_path, file))
 
 
 # == == == == == == == == == == == == == == == == == == == ==
