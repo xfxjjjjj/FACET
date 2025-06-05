@@ -11,8 +11,8 @@ module Jekyll
 
             def render(context)
                 return p <<HERE
-<div>
-    <canvas id="#{@chart_name}" style="border: 2px;" class="middle-graph"></canvas>
+<div class="middle-graph">
+    <canvas id="#{@chart_name}" style="border: 2px;"></canvas>
 </div>
 HERE
               end
