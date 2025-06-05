@@ -25,6 +25,12 @@ function checkFileUploaded() {
 }
 
 async function submit() {
+    // Show loading text while creating report
+    let loadingElems = document.getElementsByClassName("working-on-report");
+    for (let e of loadingElems) {
+        e.style = "display: block;";
+    }
+
     const csv = document.getElementById("file").files[0];
     const title = document.getElementById("title_of_report").value;
 
@@ -54,9 +60,14 @@ async function submit() {
 
         // Unhide elements
         let elems = document.getElementsByClassName("hidden-before-report");
-        for (var i = 0; i < elems.length; i++) {
-            elems[i].style = "display: block;"
+        for (let e of elems) {
+            e.style = "display: block;"
         }
+    }
+
+    // Hide loading elements
+    for (let e of loadingElems) {
+        e.style = "display: none;";
     }
 }
 
