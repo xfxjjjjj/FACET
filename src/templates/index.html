@@ -169,14 +169,18 @@
 
             <button id="finalise_report_button">Create Report!</button>
 
-            <p>
-                You can now share the link to this report and view it yourself:
-                <a href="" target="_blank" id="display_report_url"></a>
-            </p>
+            <div class="hidden-before-report" style="display: none;">
 
-            <a id="report_url" href="" target="_blank"><button>View report!</button></a>
+                <p>
+                    You can now share the link to this report and view it yourself:
+                    <a href="" target="_blank" id="display_report_url"></a>
+                </p>
 
-            <button onclick="copyReportURL()">Copy link!</button>
+                <a id="report_url" href="" target="_blank"><button>View report!</button></a>
+
+                <button onclick="copyReportURL()">Copy link!</button>
+
+            </div>
 
             <br />
             <br />

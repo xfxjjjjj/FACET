@@ -50,6 +50,12 @@ async function submit() {
         let elem = document.getElementById("display_report_url");
         elem.href = reportURL;
         elem.innerHTML = reportURL;
+
+        // Unhide elements
+        let elems = document.getElementsByClassName("hidden-before-report");
+        for (var i = 0; i < elems.length; i++) {
+            elems[i].style = "display: block;"
+        }
     }
 }
 
