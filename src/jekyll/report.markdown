@@ -77,7 +77,7 @@ course of a full year (see Section
 The annual GHG emissions from
 Oxford Brookes’ procurement
 of meat, dairy and alternatives
-is estimated at 325,615 kg CO2e.
+is estimated at 325,615 kg CO<sub>2</sub>e.
 That’s equivalent to the emissions
 from heating 139 UK homes for a
 year or 116 cars driven an average
@@ -93,7 +93,7 @@ This report finds that exchanging
 20% of meat and dairy products
 with plant-based alternatives
 would generate potential GHG
-savings of 54,451 kg CO2e per year,
+savings of 54,451 kg CO<sub>2</sub>e per year,
 or a 16.72% emissions reduction
 from the baseline.
 {: .middle-block }
@@ -168,7 +168,7 @@ Replacing 20% of meat and
 dairy products with plant-based
 alternatives would achieve a
 combined annual saving of 54,451
-kg CO2e, reducing overall emissions
+kg CO<sub>2</sub>e, reducing overall emissions
 by 16.72%. To put this into context,
 this is equivalent to the carbon
 sequestered by 104 hectares of
@@ -205,7 +205,7 @@ If Oxford Brookes were to replace
 procurement with plant-based
 alternatives, this would lead to even
 greater annual savings of 136,128 kg
-CO2e, or a 41.81% reduction from
+CO<sub>2</sub>e, or a 41.81% reduction from
 the baseline. That’s equivalent to the
 carbon sequestered by 261 hectares
 of forest per year - or 417,600 trees.
