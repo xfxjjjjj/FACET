@@ -157,9 +157,9 @@ img {
 }
 
 #title_of_report {
-    height: 8vh;
-    width: 50vw;
-    font-size:1.3vw;
+    height: 2em;
+    width: 100%;
+    /* font-size:1.3vw; */
 
     border: 2px solid var(--red);
     display: block;
