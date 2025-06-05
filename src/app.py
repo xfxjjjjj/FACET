@@ -68,7 +68,7 @@ def generateReport():
 
     # Generate the report using a static template markdown file
     uuid = generate_report(
-        app.config["TEMPLATES"] + '/report.md',
+        os.path.join(app.config["TEMPLATES"], 'report.md'),
         '/r/',
         app.config["HTML"],
         app.config["JEKYLL"],
@@ -94,7 +94,7 @@ def generateReport():
 
     # Copy the default template into the PROJ/UUID folder
     markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
-    jekyllMarkdownPath = os.path.join(app.config["PROJ"], uuid + "/report.md")
+    jekyllMarkdownPath = os.path.join(app.config["PROJ"], uuid, "report.md")
     shutil.copy(markdownPath, jekyllMarkdownPath)
 
     return {
@@ -140,7 +140,7 @@ def saveMarkdownOfReport(uuid):
     """
 
     # Definitions
-    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid) + '/report.md')
+    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid), 'report.md')
 
     compiledReportFolder = os.path.join(app.config["PROJ"], secure_filename(uuid))
     metadataLocation = compiledReportFolder + "/metadata.json"
