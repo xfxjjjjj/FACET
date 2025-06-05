@@ -41,6 +41,15 @@ def call_jekyll(
     process.wait()
 
 def mkdtemp_alnum(dir=None, prefix='', suffix='', length=8):
+    """
+    Creates a new directory in dir with a new UUID as the name
+
+    :param dir: Usually /csv-storage/html, the directory within which to create this folder
+    :param prefix: Prefix for the name of the folder
+    :param suffix: Suffix for the name of the folder
+    :param length: Length of the UUID. Default 8
+    :return: The path to the new directory
+    """
     chars = string.ascii_lowercase + string.digits
     path=""
     while True:
@@ -55,22 +64,44 @@ def mkdtemp_alnum(dir=None, prefix='', suffix='', length=8):
 
 # Copy a markdown file into the report jekyll project and call jekyll to generate the report website
 def generate_report(
-        markdown_file, # The path of the markdown file can be a relative or absolute path, ex ./example0/report.md
-        baseurl, # The baseurl that the reports will be served from
-        report_folder="/csv-storage/generated_html_reports/", # The folder where the finalised html css js files will be put
-        jekyll_path="./jekyll"  # The folder of the jekyll project
+        markdown_file,
+        baseurl,
+        report_folder="/csv-storage/html/",
+        jekyll_path="./jekyll",
+        destinationDirectory = ""
 ):
+    """
+    Sets up for a call to Jekyll after performing input verification.
+
+    :param markdown_file:
+        The path of the markdown file can be a relative or absolute path, ex ./example0/report.md
+    :param baseurl:
+        The baseurl that the reports will be served from
+    :param report_folder:
+        The folder where the finalised html css js files will be put
+    :param jekyll_path:
+        The folder of the jekyll project
+    :param destinationDirectory:
+        Destination directory. If empty, then assumed that we need to create a new report. If not empty, then we use the destination directory instead of creating a new report
+    :return:
+        UUID of the where the report is stored
+    """
+
     if os.path.exists(os.path.join(jekyll_path, 'report.md')):
         logger.error(f'report.md in jekyll project already exists, skipping generation')
-        return
+        return None
     if not os.path.exists(markdown_file):
         logger.error(f'"{markdown_file}" markdown file does not exist, skipping generation')
-        return
+        return None
     if not os.path.exists(report_folder):
         logger.error(f'"{report_folder}" report folder does not exist, skipping generation')
-        return
+        return None
 
-    report_dir = mkdtemp_alnum(dir=report_folder)
+    if destinationDirectory == "":
+        report_dir = mkdtemp_alnum(dir=report_folder)
+    else:
+        report_dir = destinationDirectory
+
     logger.debug(f'Generating report from "{markdown_file}" using "{jekyll_path}" project to "{report_dir}"')
 
     shutil.copy(markdown_file, os.path.join(jekyll_path, 'report.md'))

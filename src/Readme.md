@@ -23,11 +23,15 @@ flask run
 
 ### Paths 
 ```
-/csv-storage/markdown         - stores the markdown that jekyll needs to generate pages from 
-/csv-storage/csv              - storees the csvs that the server will get the data from 
-/csv-storage/html/<UUID>/     - stores the webpages that jekyll generates 
-/app/app.py                   - the app that is run 
-/app/jekyll                   - the jekyll project that generates the webpage
+/csv-storage/proj/<UUID>/csv        - stores the csvs that the server will get the data from
+/csv-storage/proj/<UUID>/markdown   - stores the markdown that jekyll needs to generate pages from
+
+/csv-storage/html/<UUID>/           - stores the webpages that jekyll generates 
+
+/csv-storage/templates              - stores templates
+
+/app/app.py                         - the app that is run 
+/app/jekyll                         - the jekyll project that generates the webpage
 ```
 
 ### Getting into the server 

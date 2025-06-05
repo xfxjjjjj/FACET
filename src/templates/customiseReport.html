@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <!-- Google fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+		<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+	</head>
+
+	<style>
+		.split {
+			float: right;
+			background-color: #04AA6D;
+			color: white;
+		}
+
+		.main_window {
+			display: block;
+			width:90%;
+			height:130vh;
+
+			position:relative;
+			margin-left:5%;
+		}
+
+		.inline_display {
+			display: inline-block;
+			width: 49%;
+			height: 100%;
+		}
+	</style>
+
+	<body>
+		<div id="navbar" style="display: flex; justify-content: space-between; align-items: center; width: 90%; height: 50px; padding: 0 20px;">
+			<div style="text-align:center">Report Customisation</div>
+			<div id="return_button" class="clickable">Return / Go Back</div>
+		</div>
+
+		<div id="main_window">
+			<div class="inline_display" style="background-color:pink">
+			</div>
+
+			<div class="inline_display" style="background-color:lightblue">
+			</div>
+		</div>
+	</body>
+
+	<script src="{{url_for('static', filename='reportCustomisation/script.js')}}"></script>
+</html>
