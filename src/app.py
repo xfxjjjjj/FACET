@@ -68,7 +68,7 @@ def generateReport():
 
     # Generate the report using a static template markdown file
     uuid = generate_report(
-        app.config["TEMPLATES"] + '/report.md',
+        os.path.join(app.config["TEMPLATES"], 'report.md'),
         '/r/',
         app.config["HTML"],
         app.config["JEKYLL"],
@@ -80,22 +80,25 @@ def generateReport():
             "success" : "false"
         }
 
-    # Fills in the PROJ for this project with UUID
-    # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
-    csv_path = os.path.join(app.config["PROJ"], uuid)
-    os.mkdir(csv_path)
-    uploadedFile.save(os.path.join(csv_path, "data.csv"))
-
     # Save project name as metadata
     metadata = {
         "name" : request.form.get('name'),
     }
     json.dump(metadata, open(os.path.join(app.config["HTML"], uuid, 'metadata.json'), 'x'))
 
+    # Fills in the PROJ for this project with UUID
+    # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
+    projPath = os.path.join(app.config["PROJ"], uuid)
+    os.mkdir(projPath)
+
+    # saves csv in proj path
+    uploadedFile.save(os.path.join(projPath, "data.csv"))
+
     # Copy the default template into the PROJ/UUID folder
     markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
-    jekyllMarkdownPath = os.path.join(app.config["PROJ"], uuid + "/report.md")
-    shutil.copy(markdownPath, jekyllMarkdownPath)
+    jekyllMarkdownPath = os.path.join(projPath, "report.md")
+    logger.debug(f'copying "{markdownPath} to "{jekyllMarkdownPath}"')
+    shutil.copyfile(markdownPath, jekyllMarkdownPath)
 
     return {
         "success" : "true",
@@ -140,7 +143,7 @@ def saveMarkdownOfReport(uuid):
     """
 
     # Definitions
-    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid) + '/report.md')
+    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid), 'report.md')
 
     compiledReportFolder = os.path.join(app.config["PROJ"], secure_filename(uuid))
     metadataLocation = compiledReportFolder + "/metadata.json"
