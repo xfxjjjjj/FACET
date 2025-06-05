@@ -157,14 +157,15 @@ img {
 }
 
 #title_of_report {
-    height: 8vh;
-    width: 50vw;
-    font-size:1.3vw;
+    height: 2;
+    width: calc(100% - 30px);
+    /* font-size:1.3vw; */
 
     border: 2px solid var(--red);
     display: block;
 
     padding-left: 15px;
+    padding-right: 15px;
 }
 
 #finalise_report_button {

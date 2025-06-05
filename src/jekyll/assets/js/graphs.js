@@ -26,28 +26,10 @@ function drawDoughnut(canvas) {
         labels: table.map(item => item.label),
         datasets: [
             {
-                label: 'Supply chain',
-                data: table.flatMap(item =>
-                    [
-                        item.amount * 4,
-                        item.amount * 1,
-                        item.amount * 0.5
-                    ]
-                ),
-                backgroundColor: table.flatMap((_, index) =>
-                    [
-                        colors[index % colors.length],
-                        colors[index % colors.length],
-                        colors[index % colors.length]
-                    ]
-                ),
-                hoverOffset: 4
-            },
-            {
-                label: 'Something',
+                label: 'Emissions',
                 data: table.map(item => item.amount),
                 backgroundColor: table.map((_, index) => colors[index % colors.length]),
-                hoverOffset: 4
+                hoverOffset: 50
             },
         ]
     };
@@ -57,7 +39,7 @@ function drawDoughnut(canvas) {
         data: data,
         options: {
             cutout: '50%',
-            responsive: false,
+            responsive: true,
             plugins: {
                 legend: {
                     position: 'top',
@@ -261,7 +243,7 @@ function drawNumberOfAnimals(canvas) {
     // canvas.style.width = 0;
     drawDoughnut(document.getElementById("emissionsByFood"));
     drawHorizontalBar(document.getElementById("emissionsByStrategy"));
-    drawNumberOfAnimals(document.getElementById("animalCounts"))
+    drawNumberOfAnimals(document.getElementById("animalCounts"));
 
     // -- DATA PROCESSING --
 
@@ -274,6 +256,8 @@ function drawNumberOfAnimals(canvas) {
     let data = response.data.data;
     console.log(data);
 
+    // Use data in graphs
+
     // Get title from metadata
     fetch('metadata.json')
     .then(response => {
@@ -283,8 +267,9 @@ function drawNumberOfAnimals(canvas) {
         return response.json();
     })
     .then(data => {
+        console.log(data);
         // Replace institution-name with the one provided
-        let elems = document.getElementsByClassName("institution-name")
+        let elems = document.getElementsByClassName("institution-name");
         for (var i = 0; i < elems.length; i++) {
             elems[i].innerHTML = data.name;
         }})
