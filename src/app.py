@@ -13,6 +13,7 @@ app = Flask(__name__)
 
 # Default application settings
 app.config["VOLUME"] = '/csv-storage'
+app.config["JEKYLL"] = '/app/jekyll'
 
 # Local application settings
 app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
@@ -22,11 +23,11 @@ app.config["PROJ"] = app.config["VOLUME"] + '/proj'
 app.config["HTML"] = app.config["VOLUME"] + '/html'
 app.config["TEMPLATES"] = app.config["VOLUME"] + '/templates'
 
-app.logger.setLevel(logging.DEBUG)
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.DEBUG)
 
-app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
-app.logger.info(f'HTML VOLUME at "{app.config["HTML"]}"')
-
+# app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
+# app.logger.info(f'JEKYLL at "{app.config["JEKYLL"]}"')
 
 # == == == == == == == == == == == == == == == == == == == ==
 # Page and URL routing
@@ -70,22 +71,31 @@ def generateReport():
         app.config["TEMPLATES"] + '/report.md',
         '/r/',
         app.config["HTML"],
-        '/app/jekyll/'
+        app.config["JEKYLL"],
     )
+
+    if uuid == None:
+        logger.error("Generate report failed")
+        return {
+            "success" : "false"
+        }
 
     # Fills in the PROJ for this project with UUID
     # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
-    os.mkdir(app.config['PROJ'] + '/' + uuid)
-    uploadedFile.save("/csv-storage/proj/" + uuid + "/data.csv")
+    csv_path = os.path.join(app.config["PROJ"], uuid)
+    os.mkdir(csv_path)
+    uploadedFile.save(os.path.join(csv_path, "data.csv"))
 
     # Save project name as metadata
     metadata = {
         "name" : request.form.get('name'),
     }
-    json.dump(metadata, open(app.config["HTML"] + uuid + '/metadata.json', 'x'))
+    json.dump(metadata, open(os.path.join(app.config["HTML"], uuid, 'metadata.json'), 'x'))
 
     # Copy the default template into the PROJ/UUID folder
-    shutil.copy(app.config["TEMPLATES"] + '/report.md', os.path.join(app.config["PROJ"], uuid + "/report.md"))
+    markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
+    jekyllMarkdownPath = os.path.join(app.config["PROJ"], uuid + "/report.md")
+    shutil.copy(markdownPath, jekyllMarkdownPath)
 
     return {
         "success" : "true",
@@ -155,7 +165,7 @@ def saveMarkdownOfReport(uuid):
     )
 
     if returnedUUID != uuid:
-        app.logger.error("Saved report is not where it should be!")
+        logger.error("Saved report is not where it should be!")
         return {
             "success" : "false"
         }

@@ -89,13 +89,13 @@ def generate_report(
 
     if os.path.exists(os.path.join(jekyll_path, 'report.md')):
         logger.error(f'report.md in jekyll project already exists, skipping generation')
-        return
+        return None
     if not os.path.exists(markdown_file):
         logger.error(f'"{markdown_file}" markdown file does not exist, skipping generation')
-        return
+        return None
     if not os.path.exists(report_folder):
         logger.error(f'"{report_folder}" report folder does not exist, skipping generation')
-        return
+        return None
 
     if destinationDirectory == "":
         report_dir = mkdtemp_alnum(dir=report_folder)
