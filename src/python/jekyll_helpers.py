@@ -87,9 +87,6 @@ def generate_report(
         UUID of the where the report is stored
     """
 
-    if os.path.exists(os.path.join(jekyll_path, 'report.md')):
-        logger.error(f'report.md in jekyll project already exists, skipping generation')
-        return None
     if not os.path.exists(markdown_file):
         logger.error(f'"{markdown_file}" markdown file does not exist, skipping generation')
         return None
@@ -104,13 +101,22 @@ def generate_report(
 
     logger.debug(f'Generating report from "{markdown_file}" using "{jekyll_path}" project to "{report_dir}"')
 
-    shutil.copy(markdown_file, os.path.join(jekyll_path, 'report.md'))
+    jekyll_markdown = os.path.join(jekyll_path, 'report.md')
+    with open(jekyll_markdown, "w") as file:
+        file.write(
+"""---
+layout: default
+title: Greenhouse Gas Assessment of Food Purchased
+date: 2025-05-03
+---
+""")
+        with open(markdown_file, "r") as mdFile:
+            file.write(mdFile.read())
     call_jekyll(
         jekyll_output_path=report_dir,
         jekyll_path=jekyll_path,
         jekyll_baseurl=os.path.join(baseurl, os.path.basename(report_dir)),
     )
-    os.remove(os.path.join(jekyll_path, 'report.md'))
 
     return os.path.basename(report_dir)
 
