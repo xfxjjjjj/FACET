@@ -107,7 +107,6 @@ def generate_report(
 """---
 layout: default
 title: Greenhouse Gas Assessment of Food Purchased
-date: 2025-05-03
 ---
 """)
         with open(markdown_file, "r") as mdFile:
