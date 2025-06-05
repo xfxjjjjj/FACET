@@ -4,12 +4,16 @@ import logging
 import os
 import shutil
 
-from flask import Flask, request, render_template, send_from_directory
+from flask import Flask, request, render_template, send_from_directory, abort, session, redirect, url_for
 from werkzeug.utils import secure_filename
 
-from python.jekyll_helpers import generate_report
+from python.jekyll_helpers import generate_report, mkdtemp_alnum
 
 app = Flask(__name__)
+
+# TODO Set the secret key to some random bytes. Keep this really secret! Use some other more secretive method
+# for this, generate with python -c 'import secrets; print(secrets.token_hex())'
+app.secret_key = '0x9dd0afb5e1a98d188e361c48e40346a46ea924e67892c72b71d088f493bc8182'
 
 # Default application settings
 app.config["VOLUME"] = '/csv-storage'
@@ -32,13 +36,45 @@ logging.basicConfig(level=logging.DEBUG)
 # == == == == == == == == == == == == == == == == == == == ==
 # Page and URL routing
 
+def createNewProj():
+    path = mkdtemp_alnum(app.config["PROJ"])
+    if path is None:
+        logger.info("Unable to create new project")
+        return None
+    logger.info(f'Creating new project at {path}')
+    # Copy the default template into the PROJ/UUID folder
+    markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
+    jekyllMarkdownPath = os.path.join(path, "report.md")
+    logger.debug(f'copying "{markdownPath} to "{jekyllMarkdownPath}"')
+    shutil.copyfile(markdownPath, jekyllMarkdownPath)
+    return os.path.basename(path)
 @app.route("/")
 def index():
+    if 'proj_id' not in session:
+        uuid = createNewProj()
+        if uuid is None:
+            logger.error('Failed to create new project, uuid is None')
+            abort(502)
+        session['proj_id'] = uuid
     return render_template('index.html')
+
+def getContents():
+    with open(os.path.join(app.config["TEMPLATES"], "report.md"), "r") as reportMd:
+        return reportMd.read()
+
+def getProjIDOrNewProj():
+    projId = session['proj_id']
+    if projId is None:
+        projId = createNewProj()
+    return projId
 
 @app.route("/customiseReport")
 def customiseReport():
-    return render_template('customiseReport.html')
+    projId = getProjIDOrNewProj()
+    if projId is None:
+        return abort(502) # TODO better error
+    with open(os.path.join(app.config["PROJ"], projId, "report.md"), "r") as reportMd:
+        return render_template('customiseReport.html', reportContents=reportMd.read())
 
 @app.route("/icons/<path:name>")
 def deliverIcons(name):
@@ -52,6 +88,27 @@ def getReport(uuid_resource_path):
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
 
+@app.route("/saveReport", methods = ['POST'])
+def saveReport():
+    file_contents = request.form.get('markdown')
+    if file_contents is None:
+        logger.debug('Malformed post request for /saveReport, markdown text not in request.')
+        return abort(404)
+
+    proj_id = session['proj_id']
+    if proj_id is None:
+        logger.error('Project id not set, could not save customized report.')
+        # TODO fix silent erroring,
+        # we should notify the user that the save did not manage to save properly
+        return redirect(url_for('index'))
+
+    reportPath = os.path.join(app.config["PROJ"], proj_id, "report.md")
+    logger.info(f'Correct post request, saving to {reportPath}')
+    with open(reportPath, "w") as report:
+        report.write(file_contents)
+
+    return redirect(url_for('index'))
+
 @app.route("/generateReport", methods = ['POST'])
 def generateReport():
     """
@@ -63,46 +120,52 @@ def generateReport():
     uploadedFile = request.files['file']
     if uploadedFile.filename == '':
         return {
-            "success": "false"
+            "success": "false",
+            "message": "malformed request: file was not included with the request"
+        }
+
+    proj_id = getProjIDOrNewProj()
+    if proj_id is None:
+        logger.error('Failed to create new project, uuid is None')
+        return {
+            "success": "false",
+            "message": "server error: failed to create new project to save report to"
         }
 
     # Generate the report using a static template markdown file
     uuid = generate_report(
-        os.path.join(app.config["TEMPLATES"], 'report.md'),
+        os.path.join(app.config["PROJ"], proj_id, 'report.md'),
         '/r/',
         app.config["HTML"],
         app.config["JEKYLL"],
+        destinationDirectory=os.path.join(app.config["HTML"], session['proj_id']),
     )
 
-    if uuid == None:
-        logger.error("Generate report failed")
+    if uuid is None:
+        logger.error("Generate report failed, jekyll call failed.")
         return {
-            "success" : "false"
+            "success" : "false",
+            "message": "server error: jekyll failed to generate report"
         }
 
     # Save project name as metadata
     metadata = {
         "name" : request.form.get('name'),
     }
-    json.dump(metadata, open(os.path.join(app.config["HTML"], uuid, 'metadata.json'), 'x'))
+    json.dump(metadata, open(os.path.join(app.config["HTML"], proj_id, 'metadata.json'), 'x'))
 
     # Fills in the PROJ for this project with UUID
     # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
-    projPath = os.path.join(app.config["PROJ"], uuid)
-    os.mkdir(projPath)
+    projPath = os.path.join(app.config["PROJ"], proj_id)
+    if not os.path.exists(projPath):
+        os.mkdir(projPath)
 
     # saves csv in proj path
     uploadedFile.save(os.path.join(projPath, "data.csv"))
 
-    # Copy the default template into the PROJ/UUID folder
-    markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
-    jekyllMarkdownPath = os.path.join(projPath, "report.md")
-    logger.debug(f'copying "{markdownPath} to "{jekyllMarkdownPath}"')
-    shutil.copyfile(markdownPath, jekyllMarkdownPath)
-
     return {
         "success" : "true",
-        "url" : uuid
+        "url" : proj_id
     }
 
 @app.route('/data/<path:uuid>')
@@ -163,7 +226,7 @@ def saveMarkdownOfReport(uuid):
         markdown_file = reportMarkdownLocation,
         baseurl = '/r/',
         report_folder = app.config["HTML"],
-        jekyll_path = '/app/jekyll/',
+        jekyll_path = app.config["JEKYLL"],
         destinationDirectory = compiledReportFolder,
     )
 
