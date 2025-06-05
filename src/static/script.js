@@ -2,7 +2,6 @@ document.getElementById("file").addEventListener("change", checkFileUploaded);
 document.getElementById("file").addEventListener("click", checkFileUploaded);
 document.getElementById("title_of_report").addEventListener("selectionchange", checkTitleDefined);
 document.getElementById("finalise_report_button").addEventListener("click", submit);
-document.getElementById("customiseReportButton").addEventListener("click", forwardToCustomisePage);
 
 var reportURL;
 
@@ -57,8 +56,4 @@ async function submit() {
 function copyReportURL() {
     navigator.clipboard.writeText(reportURL);
     console.log("Copying " + reportURL + " to clipboard");
-}
-
-function forwardToCustomisePage() {
-    window.location.replace("/customiseReport");
 }
