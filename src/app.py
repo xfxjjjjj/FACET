@@ -66,6 +66,8 @@ def getProjIDOrNewProj():
     projId = session['proj_id']
     if projId is None:
         projId = createNewProj()
+    if projId is None:
+        logger.error("Failed to create new project.")
     return projId
 
 @app.route("/customiseReport")
@@ -95,12 +97,10 @@ def saveReport():
         logger.debug('Malformed post request for /saveReport, markdown text not in request.')
         return abort(404)
 
-    proj_id = session['proj_id']
+    proj_id = getProjIDOrNewProj()
     if proj_id is None:
         logger.error('Project id not set, could not save customized report.')
-        # TODO fix silent erroring,
-        # we should notify the user that the save did not manage to save properly
-        return redirect(url_for('index'))
+        return abort(502)
 
     reportPath = os.path.join(app.config["PROJ"], proj_id, "report.md")
     logger.info(f'Correct post request, saving to {reportPath}')
