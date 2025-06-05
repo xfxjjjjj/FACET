@@ -73,12 +73,18 @@ def generate_report(
     """
     Sets up for a call to Jekyll after performing input verification.
 
-    :param markdown_file: The path of the markdown file can be a relative or absolute path, ex ./example0/report.md
-    :param baseurl: The baseurl that the reports will be served from
-    :param report_folder: The folder where the finalised html css js files will be put
-    :param jekyll_path: The folder of the jekyll project
-    :param destinationDirectory: Destination directory. If empty, then assumed that we need to create a new report. If not empty, then we use the destination directory instead of creating a new report
-    :return: UUID of the where the report is stored
+    :param markdown_file:
+        The path of the markdown file can be a relative or absolute path, ex ./example0/report.md
+    :param baseurl:
+        The baseurl that the reports will be served from
+    :param report_folder:
+        The folder where the finalised html css js files will be put
+    :param jekyll_path:
+        The folder of the jekyll project
+    :param destinationDirectory:
+        Destination directory. If empty, then assumed that we need to create a new report. If not empty, then we use the destination directory instead of creating a new report
+    :return:
+        UUID of the where the report is stored
     """
 
     if os.path.exists(os.path.join(jekyll_path, 'report.md')):

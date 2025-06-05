@@ -129,19 +129,36 @@ def saveMarkdownOfReport(uuid):
     Assuming that the UUID has a corresponding folder in proj, saves the plain text provided in the JSON post to that file
     """
 
+    # Definitions
+    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid) + '/report.md')
+
+    compiledReportFolder = os.path.join(app.config["PROJ"], secure_filename(uuid))
+    metadataLocation = compiledReportFolder + "/metadata.json"
+
     # Save Markdown
     newMarkdownContent = request.form.get("markdown")
-    with open(os.path.join(app.config["PROJ"], secure_filename(uuid) + '/report.md'), 'w') as file:
+    with open(reportMarkdownLocation, 'w') as file:
         file.write(newMarkdownContent)
 
     # Delete the final report html from /csv-storage/html/<UUID>
     # Saving metadata
-    with open(os.path.join(app.config["HTML"], secure_filename(uuid) + "/metadata.json"), 'r') as file:
+    with open(metadataLocation, 'r') as file:
         metadata = json.load(file)
-    # Removing existing report html file
-    os.remove(os.path.join(app.config["HTML"], secure_filename(uuid) + "/report.html"))
-    # Call Jekyll to build using report.md from /csv-storage/proj/<UUID>/report.md
 
+    # Call Jekyll to build using report.md from /csv-storage/proj/<UUID>/report.md
+    returnedUUID = generate_report(
+        markdown_file = reportMarkdownLocation,
+        baseurl = '/r/',
+        report_folder = app.config["HTML"],
+        jekyll_path = '/app/jekyll/',
+        destinationDirectory = compiledReportFolder,
+    )
+
+    if returnedUUID != uuid:
+        app.logger.error("Saved report is not where it should be!")
+        return {
+            "success" : "false"
+        }
 
     return {"success" : "true"}
 
