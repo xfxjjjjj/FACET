@@ -258,7 +258,7 @@ function drawNumberOfAnimals(canvas) {
     // Use data in graphs
 
     // Get title from metadata
-    fetch('metadata.json')
+    fetch('/r/' + uuid + '/metadata.json')
     .then(response => {
         if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
