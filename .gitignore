@@ -10,3 +10,6 @@ reload_docker.sh
 
 # python install
 venv
+
+# gitignre csv-storage which is used for running flask locally
+src/csv-storage

@@ -2,7 +2,6 @@ document.getElementById("file").addEventListener("change", checkFileUploaded);
 document.getElementById("file").addEventListener("click", checkFileUploaded);
 document.getElementById("title_of_report").addEventListener("selectionchange", checkTitleDefined);
 document.getElementById("finalise_report_button").addEventListener("click", submit);
-document.getElementById("customiseReportButton").addEventListener("click", forwardToCustomisePage);
 
 var reportURL;
 
@@ -53,7 +52,7 @@ async function submit() {
     console.log(response1.data)
     if (response1.data.success == "true") {
         // Show the URL display window
-        reportURL = window.location.href + "r/" + response1.data.url + "/report.html";
+        reportURL = window.location.href + "r/" + response1.data.url;
         document.getElementById("report_url").href = reportURL;
         let elem = document.getElementById("display_report_url");
         elem.href = reportURL;
@@ -75,8 +74,4 @@ async function submit() {
 function copyReportURL() {
     navigator.clipboard.writeText(reportURL);
     console.log("Copying " + reportURL + " to clipboard");
-}
-
-function forwardToCustomisePage() {
-    window.location.replace("/customiseReport");
 }
