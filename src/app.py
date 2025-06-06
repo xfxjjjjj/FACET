@@ -18,6 +18,7 @@ app.secret_key = '0x9dd0afb5e1a98d188e361c48e40346a46ea924e67892c72b71d088f493bc
 # Default application settings
 app.config["VOLUME"] = '/csv-storage'
 app.config["JEKYLL"] = '/app/jekyll'
+app.config["LIVERELOAD"] = False
 
 # Local application settings
 app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
@@ -32,6 +33,7 @@ logging.basicConfig(level=logging.DEBUG)
 
 # app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
 # app.logger.info(f'JEKYLL at "{app.config["JEKYLL"]}"')
+app.logger.info(f'LIVERELOAD is {app.config["LIVERELOAD"]}')
 
 # == == == == == == == == == == == == == == == == == == == ==
 # Page and URL routing
@@ -239,7 +241,19 @@ def saveMarkdownOfReport(uuid):
 
     return {"success" : "true"}
 
-
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000)
+    livereload = app.config["LIVERELOAD"]
+    if livereload == True:
+        logger.info("Starting server with livereloading...")
+        extra_dirs = ['./templates', './static', './csv-storage/']
+        extra_files = extra_dirs[:]
+        for extra_dir in extra_dirs:
+            for dirname, dirs, files in os.walk(extra_dir):
+                for filename in files:
+                    filename = os.path.join(dirname, filename)
+                    if os.path.isfile(filename):
+                        extra_files.append(filename)
+        logger.debug(f'extra_files = {extra_files}')
+        app.run(host="0.0.0.0", extra_files=extra_files, debug=True)
+    else:
+        app.run(host="0.0.0.0", port=8000)

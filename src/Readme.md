@@ -13,10 +13,9 @@ pip install -r requirements.txt
 
 ### Hosting the app locally 
 ```bash
-
 source .venv/bin/activate 
 export APPLICATION_SETTINGS=./local_configuration.py
-flask run
+python3 app.py
 ```
 
 ## About the server situation 
