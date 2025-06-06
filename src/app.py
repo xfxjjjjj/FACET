@@ -87,6 +87,14 @@ def deliverIcons(name):
 @app.route('/r/<path:uuid_resource_path>')
 @app.route('/r/<path:uuid_resource_path>/<path:file>')
 def getReport(uuid_resource_path, file='report.html'):
+    # TODO tech debt some sort of development flag to turn development code paths off
+    livereload = app.config["LIVERELOAD"]
+    replacementPath = 'assets/js/graphs.js'
+    if livereload:
+        logger.info(f'Checking if "{file}" is "assets/js/graphs.js"')
+        if file == replacementPath:
+            logger.info(f'serving jekyll {replacementPath} instead for development')
+            return send_from_directory(app.config['JEKYLL'], replacementPath)
     return send_from_directory(app.config["HTML"], os.path.join(uuid_resource_path, file))
 
 
@@ -245,7 +253,7 @@ if __name__ == "__main__":
     livereload = app.config["LIVERELOAD"]
     if livereload == True:
         logger.info("Starting server with livereloading...")
-        extra_dirs = ['./templates', './static', './csv-storage/']
+        extra_dirs = ['./templates', './static', './csv-storage/', './jekyll/']
         extra_files = extra_dirs[:]
         for extra_dir in extra_dirs:
             for dirname, dirs, files in os.walk(extra_dir):
