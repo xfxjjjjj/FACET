@@ -1,9 +1,3 @@
----
-layout: default
-title: Greenhouse Gas Assessment of Food Purchased
-date: 2025-05-03
-permalink: /837/report
----
 # Greenhouse Gas Assessment of Food Purchased by {% var institution-name %}
 {: .title .wide-block .fill-dark .light-blue }
 
