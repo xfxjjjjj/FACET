@@ -2,7 +2,6 @@ document.getElementById("file").addEventListener("change", checkFileUploaded);
 document.getElementById("file").addEventListener("click", checkFileUploaded);
 document.getElementById("title_of_report").addEventListener("selectionchange", checkTitleDefined);
 document.getElementById("finalise_report_button").addEventListener("click", submit);
-document.getElementById("customiseReportButton").addEventListener("click", forwardToCustomisePage);
 
 var reportURL;
 
@@ -25,10 +24,11 @@ function checkFileUploaded() {
 }
 
 async function submit() {
-    // Show loading text while creating report
+
+    // Loading animation
     let loadingElems = document.getElementsByClassName("working-on-report");
-    for (let e of loadingElems) {
-        e.style = "display: block;";
+    for (var i = 0; i < loadingElems.length; i++) {
+        loadingElems[i].style = "display: block;"
     }
 
     const csv = document.getElementById("file").files[0];
@@ -52,7 +52,7 @@ async function submit() {
     console.log(response1.data)
     if (response1.data.success == "true") {
         // Show the URL display window
-        reportURL = window.location.href + "r/" + response1.data.url + "/report.html";
+        reportURL = window.location.href + "r/" + response1.data.url;
         document.getElementById("report_url").href = reportURL;
         let elem = document.getElementById("display_report_url");
         elem.href = reportURL;
@@ -60,22 +60,18 @@ async function submit() {
 
         // Unhide elements
         let elems = document.getElementsByClassName("hidden-before-report");
-        for (let e of elems) {
-            e.style = "display: block;"
+        for (var i = 0; i < elems.length; i++) {
+            elems[i].style = "display: block;"
         }
     }
 
-    // Hide loading elements
-    for (let e of loadingElems) {
-        e.style = "display: none;";
+    // Hide loading animation
+    for (var i = 0; i < loadingElems.length; i++) {
+        loadingElems[i].style = "display: none;"
     }
 }
 
 function copyReportURL() {
     navigator.clipboard.writeText(reportURL);
     console.log("Copying " + reportURL + " to clipboard");
-}
-
-function forwardToCustomisePage() {
-    window.location.replace("/customiseReport");
 }
