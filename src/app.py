@@ -49,16 +49,10 @@ def index():
         session['proj_id'] = uuid
     return render_template('index.html')
 
-def getContents():
-    with open(os.path.join(app.config["TEMPLATES"], "report.md"), "r") as reportMd:
-        return reportMd.read()
-
 def getProjIDOrNewProj():
     projId = session['proj_id']
     if projId is None:
-        projId = createNewProj()
-    if projId is None:
-        logger.error("Failed to create new project.")
+        projId = projManager.createNewProject()
     return projId
 
 @app.route("/customiseReport")
@@ -66,8 +60,8 @@ def customiseReport():
     projId = getProjIDOrNewProj()
     if projId is None:
         return abort(502) # TODO better error
-    with open(os.path.join(app.config["PROJ"], projId, "report.md"), "r") as reportMd:
-        return render_template('customiseReport.html', reportContents=reportMd.read())
+    project = projManager.getProject(projId)
+    return render_template('customiseReport.html', reportContents=project.getReportContents())
 
 @app.route("/icons/<path:name>")
 def deliverIcons(name):
