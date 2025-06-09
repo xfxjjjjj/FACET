@@ -22,15 +22,18 @@ python3 app.py
 
 ### Paths 
 ```
-/csv-storage/proj/<UUID>/csv        - stores the csvs that the server will get the data from
-/csv-storage/proj/<UUID>/markdown   - stores the markdown that jekyll needs to generate pages from
+/csv-storage/proj<institution name>/                - stores the webpages that jekyll generates 
+/csv-storage/proj/<institution name>/csv/           - stores the CSVs that the server will get the data from
+/csv-storage/proj/<institution name>/report.md      - stores the markdown that jekyll needs to generate pages from
 
-/csv-storage/html/<UUID>/           - stores the webpages that jekyll generates 
+/csv-storage/html/default-project/                  - stores templates
+/csv-storage/html/<institution name>/               - stores the files associated with the institution's report
+/csv-storage/html/<institution name>/dashboard.html - the dashboard shown to the users
+/csv-storage/html/<institution name>/assets/        - JS scripts, CSS files, and additional files used in the report
+/csv-storage/html/<institution name>/metadata.json  - provides customisations and password protection to the dashboard for this institution
 
-/csv-storage/templates              - stores templates
-
-/app/app.py                         - the app that is run 
-/app/jekyll                         - the jekyll project that generates the webpage
+/app/app.py                                         - the app that is run 
+/app/jekyll                                         - the jekyll project that generates the webpage
 ```
 
 ### Getting into the server 
