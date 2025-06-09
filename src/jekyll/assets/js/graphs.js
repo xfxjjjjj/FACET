@@ -8,26 +8,28 @@ const colors = [
     '#0064B2'
 ]
 
-function drawDoughnut(canvas) {
+function drawEmissionsDoughnut(canvas, dataTable) {
     const DATA_COUNT = 5;
     const NUMBER_CFG = { count: DATA_COUNT, min: 0, max: 100 };
 
-    const table = [
-        { label: 'Dairy Cheese', amount: 1200 },
-        { label: 'Dairy Milk', amount: 800 },
-        { label: 'Beef', amount: 300 },
-        { label: 'Pork', amount: 300 },
-        { label: 'Chicken', amount: 300 },
-        { label: 'Dairy Butter', amount: 300 },
-        { label: 'Turkey', amount: 300 },
-    ]
+    const table = dataTable
+    // e.g.
+    // [
+    //     { label: 'Dairy Cheese', amount: 1200 },
+    //     { label: 'Dairy Milk', amount: 800 },
+    //     { label: 'Beef', amount: 300 },
+    //     { label: 'Pork', amount: 300 },
+    //     { label: 'Chicken', amount: 300 },
+    //     { label: 'Dairy Butter', amount: 300 },
+    //     { label: 'Turkey', amount: 300 },
+    // ]
 
     const data = {
-        labels: table.map(item => item.label),
+        labels: table.map(item => item["\"name\""]),
         datasets: [
             {
                 label: 'Emissions',
-                data: table.map(item => item.amount),
+                data: table.map(item => item['Emissions (kgCO2e)']),
                 backgroundColor: table.map((_, index) => colors[index % colors.length]),
                 hoverOffset: 50
             },
@@ -240,10 +242,6 @@ function drawNumberOfAnimals(canvas) {
 (async function () {
     console.log("Making graph!")
     canvas = document.getElementById("emissionsByFood");
-    // canvas.style.width = 0;
-    drawDoughnut(document.getElementById("emissionsByFood"));
-    drawHorizontalBar(document.getElementById("emissionsByStrategy"));
-    drawNumberOfAnimals(document.getElementById("animalCounts"));
 
     // -- DATA PROCESSING --
 
@@ -255,7 +253,13 @@ function drawNumberOfAnimals(canvas) {
     console.log(response);
     let data = response.data.data;
 
+    let arrayData = Array.from(data);
+    console.log(arrayData);
+
     // Use data in graphs
+    drawEmissionsDoughnut(document.getElementById("emissionsByFood"), arrayData);
+    drawHorizontalBar(document.getElementById("emissionsByStrategy"));
+    drawNumberOfAnimals(document.getElementById("animalCounts"));
 
     // Get title from metadata
     fetch('/r/' + uuid + '/metadata.json')

@@ -54,6 +54,20 @@ mark {
     padding: 0 3px 0 3px;
 }
 
+// Sensible defaults for markdown
+p, h1, h2, h3, h4, h5 {
+    // Default to middle block
+    display: block;
+
+    padding-left: 1%;
+    padding-right: 1%;
+
+    @media (min-width: 1200px) {
+        padding-left: calc(50vw - 400px);
+        padding-right: calc(50vw - 400px);
+    }
+}
+
 // Alignment customisation
 .middle-block {
     display: block;
