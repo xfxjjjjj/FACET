@@ -9,7 +9,8 @@ from flask import Flask, request, render_template, send_from_directory, abort, s
 from pathlib import Path
 from werkzeug.utils import secure_filename
 
-from python.jekyll_helpers import generate_report, mkdtemp_alnum
+from model import ProjectsManager
+from model.jekyll_helpers import generate_report, mkdtemp_alnum
 
 app = Flask(__name__)
 
@@ -33,29 +34,15 @@ app.config["TEMPLATES"] = app.config["VOLUME"] + '/templates'
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.DEBUG)
 
-# app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
-# app.logger.info(f'JEKYLL at "{app.config["JEKYLL"]}"')
-app.logger.info(f'LIVERELOAD is {app.config["LIVERELOAD"]}')
+# Create the class to handle the data for the site
+projManager = ProjectsManager(projpath=app.config["PROJ"], htmlpath=app.config["HTML"], jekyllpath=app.config["JEKYLL"])
 
 # == == == == == == == == == == == == == == == == == == == ==
 # Page and URL routing
-
-def createNewProj():
-    path = mkdtemp_alnum(app.config["PROJ"])
-    if path is None:
-        logger.info("Unable to create new project")
-        return None
-    logger.info(f'Creating new project at {path}')
-    # Copy the default template into the PROJ/UUID folder
-    markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
-    jekyllMarkdownPath = os.path.join(path, "report.md")
-    logger.debug(f'copying "{markdownPath} to "{jekyllMarkdownPath}"')
-    shutil.copyfile(markdownPath, jekyllMarkdownPath)
-    return os.path.basename(path)
 @app.route("/")
 def index():
     if 'proj_id' not in session:
-        uuid = createNewProj()
+        uuid = projManager.createNewProject()
         if uuid is None:
             logger.error('Failed to create new project, uuid is None')
             abort(502)
