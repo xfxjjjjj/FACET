@@ -235,3 +235,12 @@ img {
 #info_text_window {
     display: none;
 }
+
+/* Report customisation page */
+#report-editor > textarea {
+    height: 60vh;
+    width: 100%;
+}
+#report-editor > input {
+    width: 100%;
+}

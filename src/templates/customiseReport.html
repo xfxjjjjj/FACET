@@ -1,14 +1,52 @@
 <!doctype html>
 <html>
 <head>
-  <meta charset="utf-8"/>
-  <title>Marked in the browser</title>
+    <meta charset="utf-8"/>
+    <title>Marked in the browser</title>
+
+    <!-- Google fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
 </head>
 <body>
-  <form action="{{ url_for("saveReport") }}" method="post">
-    <textarea id="markdown" name="markdown" rows="4" cols="50">{{ reportContents }}</textarea>
-    <br>
-    <input type="submit" value="save">
-  </form>
+
+    <div id="main_window">
+
+        <h1>Report editor</h1>
+
+        <p>
+            You can edit this report using markdown 
+            (and we'll save your changes using a cookie).
+        </p>
+        <p>
+            You can edit the text below as you wish, and 
+            <a href="https://www.markdownguide.org" target="_blank">
+                learn more about markdown here
+            </a> 
+            if anything is confusing.
+        </p>
+
+        <form action="{{ url_for("saveReport") }}" method="post" id="report-editor">
+            <textarea id="markdown" name="markdown" rows="4" cols="50">{{ reportContents }}</textarea>
+            <br>
+            <input type="submit" value="save">
+        </form>
+
+        <h3>Tehcnical notes</h3>
+
+        <p>
+            We create reports using 
+            <a href="https://jekyllrb.com" target="_blank">Jekyll</a>, 
+            which supports Liquid syntax in markdown.
+            This is how we use variables and graphs.
+        </p>
+
+        <br />
+        <br />
+
+    </div>
 </body>
 </html>
