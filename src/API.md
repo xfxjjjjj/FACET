@@ -1,6 +1,8 @@
-## API Endpoints Manual
+# API Endpoints Manual
 
-### /getMarkdownReport/\< path : institution > (GET)
+## GET Requests
+
+### /getMarkdownReport/\< institution name >
 
 Expects nothing.
 
@@ -11,7 +13,32 @@ Returns a JSON object containing the Markdown of project with provided instituti
 }
 ```
 
-### /saveMarkdownReport/\< path : institution > (POST)
+### /data/\< institution name >
+
+Expects nothing.
+
+Return (example):
+```@json
+[ {
+    date : 2022/09,
+    data : [ 
+    {
+        name : "beef",
+        emission : "...",
+        ...
+    }, {
+        name : "poultry",
+        emissions : "...",
+        ...
+    }, ... ]
+}, ...]
+```
+
+Returns a JSON object containing the data stored about that institution with that date. 
+
+## POST Requests
+
+### /saveMarkdownReport/\< path : institution >
 Expect:
 
 ```@json
@@ -25,7 +52,7 @@ Returns nothing.
 Saves the provided plain text as Markdown for the project with provided institution name. 
 Also calls Jekyll to recompile the final report
 
-### /saveCSV (POST)
+### /saveCSV
 Expect:
 ```@json
 {
@@ -37,7 +64,7 @@ Returns nothing.
 
 Saves the CSV with the institution name stored in the session's cookie, the name set as the time 
 
-### /signUp (POST)
+### /signUp
 Expect: 
 ```@json
 {
@@ -53,7 +80,7 @@ in the front end until data has been uploaded.
 
 Saves the password as metadata to the project file for this institution. 
 
-### /logIn (POST)
+### /logIn
 Expect:
 ```@json
 {
