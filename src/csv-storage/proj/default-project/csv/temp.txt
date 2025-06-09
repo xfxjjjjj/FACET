@@ -1,0 +1,6 @@
+This folder will store CSVs (data over time) in the form:
+YEAR-MONTH.csv
+For example
+2023-02.csv
+2023-12.csv
+2024-08.csv
