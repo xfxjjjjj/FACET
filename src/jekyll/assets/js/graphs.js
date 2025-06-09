@@ -8,28 +8,26 @@ const colors = [
     '#0064B2'
 ]
 
-function drawEmissionsDoughnut(canvas, dataTable) {
+function drawEmissionsDoughnut(canvas) {
     const DATA_COUNT = 5;
     const NUMBER_CFG = { count: DATA_COUNT, min: 0, max: 100 };
 
-    const table = dataTable
-    // e.g.
-    // [
-    //     { label: 'Dairy Cheese', amount: 1200 },
-    //     { label: 'Dairy Milk', amount: 800 },
-    //     { label: 'Beef', amount: 300 },
-    //     { label: 'Pork', amount: 300 },
-    //     { label: 'Chicken', amount: 300 },
-    //     { label: 'Dairy Butter', amount: 300 },
-    //     { label: 'Turkey', amount: 300 },
-    // ]
+    const table = [
+        { name: 'Cheese', amount: 1200 },
+        { name: 'Milk', amount: 800 },
+        { name: 'Beef', amount: 300 },
+        { name: 'Pork', amount: 300 },
+        { name: 'Chicken', amount: 300 },
+        { name: 'Dairy Butter', amount: 300 },
+        { name: 'Turkey', amount: 300 },
+    ]
 
     const data = {
-        labels: table.map(item => item["\"name\""]),
+        labels: table.map(item => item.name),
         datasets: [
             {
                 label: 'Emissions',
-                data: table.map(item => item['Emissions (kgCO2e)']),
+                data: table.map(item => item.amount),
                 backgroundColor: table.map((_, index) => colors[index % colors.length]),
                 hoverOffset: 50
             },
@@ -44,7 +42,7 @@ function drawEmissionsDoughnut(canvas, dataTable) {
             responsive: true,
             plugins: {
                 legend: {
-                    position: 'top',
+                    position: 'right',
                     labels: {
                     },
                 },
@@ -240,7 +238,6 @@ function drawNumberOfAnimals(canvas) {
 }
 
 (async function () {
-    console.log("Making graph!")
     canvas = document.getElementById("emissionsByFood");
 
     // -- DATA PROCESSING --
@@ -249,35 +246,49 @@ function drawNumberOfAnimals(canvas) {
     let uuid = (new URL(window.location.href)).pathname.split("/")[2];
     console.log(uuid);
     // Get data from server
-    let response = await axios.get("/data/" + uuid);
-    console.log(response);
-    let data = response.data.data;
+    // let response = await axios.get("/data/" + uuid);
+    // console.log(response);
+    // let data = response.data.data;
 
-    let arrayData = Array.from(data);
-    console.log(arrayData);
+    // let arrayData = Array.from(data);
+    // console.log(arrayData);
 
     // Use data in graphs
-    drawEmissionsDoughnut(document.getElementById("emissionsByFood"), arrayData);
-    drawHorizontalBar(document.getElementById("emissionsByStrategy"));
-    drawNumberOfAnimals(document.getElementById("animalCounts"));
+    for (e of document.getElementsByClassName("emissionsByFood")) {
+        console.log("Making graph!");
+        console.log(e);
+        drawEmissionsDoughnut(e);
+    }
+    for (e of document.getElementsByClassName("emissionsByStrategy")) {
+        console.log("Making graph!");
+        console.log(e);
+        drawHorizontalBar(e);
+    }
+    for (e of document.getElementsByClassName("animalCounts")) {
+        console.log("Making graph!");
+        console.log(e);
+        drawNumberOfAnimals(e);
+    }
 
     // Get title from metadata
-    fetch('/r/' + uuid + '/metadata.json')
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-        return response.json();
-    })
-    .then(data => {
-        console.log(data);
-        // Replace institution-name with the one provided
-        let elems = document.getElementsByClassName("institution-name");
-        for (var i = 0; i < elems.length; i++) {
-            elems[i].innerHTML = data.name;
-        }})
-    .catch(error => console.error('Failed to fetch data:', error));
+    // fetch('/r/' + uuid + '/metadata.json')
+    // .then(response => {
+    //     if (!response.ok) {
+    //         throw new Error(`HTTP error! Status: ${response.status}`);
+    //     }
+    //     return response.json();
+    // })
+    // .then(data => {
+    //     console.log(data);
+    //     // Replace institution-name with the one provided
+    //     let elems = document.getElementsByClassName("institution-name");
+    //     for (var i = 0; i < elems.length; i++) {
+    //         elems[i].innerHTML = data.name;
+    //     }})
+    // .catch(error => console.error('Failed to fetch data:', error));
 
-
+    // Assemble scorecard
+    // Hardcoded for now
+    
 
 })();
