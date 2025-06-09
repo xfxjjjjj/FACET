@@ -262,6 +262,6 @@ if __name__ == "__main__":
                     if os.path.isfile(filename):
                         extra_files.append(filename)
         logger.debug(f'extra_files = {extra_files}')
-        app.run(host="0.0.0.0", extra_files=extra_files, debug=True)
+        app.run(host="0.0.0.0", port=8000, extra_files=extra_files, debug=True)
     else:
         app.run(host="0.0.0.0", port=8000)

@@ -5,6 +5,15 @@ title: Greenhouse Gas Assessment of Food Purchased
 # Greenhouse Gas Assessment of Food Purchased by {% var institution-name %}
 {: .title .wide-block .fill-dark .light-blue }
 
+{% include_score %}
+{: .middle-block }
+
+<div class="graph-block">
+    {% include_chart emissionsByFood %}
+    {% include_chart emissionsByStrategy %}
+    {% include_chart animalCounts %}
+</div>
+
 # Introduction
 
 Current patterns of food consumption play a significant role in the escalating climate crisis. Recent studies show that the production of food accounts for 19-29% of global greenhouse gas (GHG) emissions.[^1]
@@ -33,7 +42,7 @@ Combined, meat products (excluding dairy) represent 41.01% of the total procurem
 
 Similarly, there is potential for further GHG savings by shifting away from dairy products to dairy alternatives. Dairy products account for 12.76% of total GHG emissions, while dairy alternatives are responsible for just 1.87% of emissions. They currently comprise 30.99% and 21.83% of the total procurement weight, respectively.
 
-{% include_chart emissionsByFood!500!500 %}
+{% include_chart emissionsByFood %}
 
 *Figure 1. Breakdown of {% var institution-name %}'s GHG emissions and total procurement weight by food group.*
 {: .fig }
@@ -42,7 +51,7 @@ Similarly, there is potential for further GHG savings by shifting away from dair
 
 This section shows the GHG emissions savings from Forward Food’s suggested 20% reduction in the consumption of animal-based products. We substituted 20% of {% var institution-name %}'s animal-based food procurement with their respective alternatives, some of which are already procured by the University.
 
-{% include_chart emissionsByStrategy!500!500 %}
+{% include_chart emissionsByStrategy %}
 
 *Figure 2. GHG emissions per year by food group, before and after 20% substitution.*
 {: .fig }
@@ -86,7 +95,7 @@ Table 1. GHG emissions hotspots in {% var institution-name %}'s annual food proc
 
 # Equivalent animals by food group
 
-{% include_chart animalCounts!500!500 %}
+{% include_chart animalCounts %}
 
 The number of animal lives lost due to the studied period of {% var institution-name %}'s procurement is equivalent to over 3,230 per year. This information is included as it could be helpful to justify the impacts of menu changes, particularly as ethics and animal welfare are becoming increasing concerns for consumers.
 
