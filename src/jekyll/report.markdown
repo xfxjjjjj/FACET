@@ -9,9 +9,9 @@ title: Greenhouse Gas Assessment of Food Purchased
 {: .middle-block }
 
 <div class="graph-block">
+    {% include_chart emissionsOverTime %}
+    {% include_chart radarLancet %}
     {% include_chart emissionsByFood %}
-    {% include_chart emissionsByStrategy %}
-    {% include_chart animalCounts %}
 </div>
 
 # Introduction
