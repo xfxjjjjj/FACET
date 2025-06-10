@@ -174,7 +174,7 @@ function hexToRgba(hex, alpha) {
 
 function drawEmissionsDoughnut(canvas, data) {
 
-    const data = {
+    const parsedData = {
         labels: [''], // table.map(item => item.name),
         datasets: data.map((item, index) => {
                     return {
@@ -193,7 +193,7 @@ function drawEmissionsDoughnut(canvas, data) {
 
     const config = {
         type: 'bar',
-        data: data,
+        data: parsedData,
         options: {
             // cutout: '50%',
             responsive: true,
@@ -236,7 +236,7 @@ function drawEmissionsDoughnut(canvas, data) {
     );
 }
 
-function drawRadarLancet(canvas, data) {
+function drawRadarLancet(canvas, _data) {
 
     const data = lancetPercentages;
 
@@ -361,7 +361,7 @@ function drawEmissionsOverTime(canvas, data) {
     );
 }
 
-function drawHorizontalBar(canvas, data) {
+function drawHorizontalBar(canvas, _data) {
     const DATA_SUBSTITUTE = [
         {
             title: 'Beef',
@@ -460,7 +460,7 @@ function drawHorizontalBar(canvas, data) {
 }
 
 function drawNumberOfAnimals(canvas, data) {
-    const data = {
+    const parsedData = {
         labels: data.map(item => item.Name),
         datasets: [
             {
@@ -474,7 +474,7 @@ function drawNumberOfAnimals(canvas, data) {
 
     const config = {
         type: 'bar',
-        data: data,
+        data: parsedData,
         plugins: [ChartDataLabels],
         options: {
             indexAxis: 'y',
