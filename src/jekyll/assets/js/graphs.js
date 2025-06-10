@@ -172,19 +172,17 @@ function hexToRgba(hex, alpha) {
 }
 
 
-function drawEmissionsDoughnut(canvas) {
-    const DATA_COUNT = 5;
-    const NUMBER_CFG = { count: DATA_COUNT, min: 0, max: 100 };
+function drawEmissionsDoughnut(canvas, data) {
 
     const data = {
         labels: [''], // table.map(item => item.name),
-        datasets: emissionsTable.map((item, index) => {
+        datasets: data.map((item, index) => {
                     return {
-                        label: item.name,
-                        data: [item.amount],
-                        backgroundColor: colors[item.name],
+                        label: item.Name,
+                        data: [item['Emissions (kgCO2e)']],
+                        backgroundColor: colors[item.Name],
                     };
-                }).reverse(),
+                }).sort((a, b) => a.data[0] - b.data[0]),
         // {
         //     label: 'Emissions',
         //     data: table.map(item => item.amount),
@@ -238,7 +236,7 @@ function drawEmissionsDoughnut(canvas) {
     );
 }
 
-function drawRadarLancet(canvas) {
+function drawRadarLancet(canvas, data) {
 
     const data = lancetPercentages;
 
@@ -293,20 +291,15 @@ function drawRadarLancet(canvas) {
     );
 }
 
-function drawEmissionsOverTime(canvas) {
+function drawEmissionsOverTime(canvas, data) {
 
-    const data = [
-        {time: '2023', data: emissionsTable},
-        {time: '2024', data: emissionsTable.map(obj => {return {name: obj.name, amount: obj.amount * 0.8}})}
-    ];
-
-    const foodNames = emissionsTable.map(food => food.name);
+    const foodNames = Object.keys(colors);
 
     const datasets = foodNames.map(foodName => ({
         label: foodName,
         data: data.map(timeObj => {
-            const foundEntry = timeObj.data.find(entry => entry.name === foodName);
-            return foundEntry ? foundEntry.amount : null;
+            const foundEntry = timeObj.data.find(entry => entry.Name === foodName);
+            return foundEntry ? foundEntry['Emissions (kgCO2e)'] : null;
         }),
         backgroundColor: colors[foodName],
         fill: true,
@@ -315,7 +308,7 @@ function drawEmissionsOverTime(canvas) {
     const config = {
         type: 'line',
         data: {
-            labels: data.map(timeObj => timeObj.time),
+            labels: data.map(timeObj => timeObj.date),
             datasets: datasets,
             
         },
@@ -368,7 +361,7 @@ function drawEmissionsOverTime(canvas) {
     );
 }
 
-function drawHorizontalBar(canvas) {
+function drawHorizontalBar(canvas, data) {
     const DATA_SUBSTITUTE = [
         {
             title: 'Beef',
@@ -466,32 +459,13 @@ function drawHorizontalBar(canvas) {
     );
 }
 
-function drawNumberOfAnimals(canvas) {
-    const DATA = [
-        {
-            species: 'Chickens',
-            amount: 3061
-        },
-        {
-            species: 'Pigs',
-            amount: 80
-        },
-        {
-            species: 'Lambs',
-            amount: 75
-        },
-        {
-            species: 'Cows',
-            amount: 14
-        }
-    ]
-
+function drawNumberOfAnimals(canvas, data) {
     const data = {
-        labels: DATA.map(item => item.species),
+        labels: data.map(item => item.Name),
         datasets: [
             {
                 label: 'Individuals',
-                data: DATA.map(item => item.amount),
+                data: data.map(item => item['Number of animals']),
                 borderColor: "#fcba00",
                 backgroundColor: "#fcba00",
             },
@@ -574,33 +548,30 @@ function calculateGrade() {
     let uuid = (new URL(window.location.href)).pathname.split("/")[2];
     console.log(uuid);
     // Get data from server
-    // let response = await axios.get("/data/" + uuid);
-    // console.log(response);
-    // let data = response.data.data;
-
-    // let arrayData = Array.from(data);
-    // console.log(arrayData);
+    let response = await axios.get("/data/" + uuid);
+    console.log(response);
+    let data = response.data.data;
 
     // Use data in graphs
     for (e of document.getElementsByClassName("emissionsByFood")) {
         console.log(e);
-        drawEmissionsDoughnut(e);
+        drawEmissionsDoughnut(e, data[0]);
     }
     for (e of document.getElementsByClassName("radarLancet")) {
         console.log(e);
-        drawRadarLancet(e);
+        drawRadarLancet(e, data[0]);
     }
     for (e of document.getElementsByClassName("emissionsOverTime")) {
         console.log(e);
-        drawEmissionsOverTime(e);
+        drawEmissionsOverTime(e, data);
     }
-    for (e of document.getElementsByClassName("emissionsByStrategy")) {
-        console.log(e);
-        drawHorizontalBar(e);
-    }
+    // for (e of document.getElementsByClassName("emissionsByStrategy")) {
+    //     console.log(e);
+    //     drawHorizontalBar(e, data[0]);
+    // }
     for (e of document.getElementsByClassName("animalCounts")) {
         console.log(e);
-        drawNumberOfAnimals(e);
+        drawNumberOfAnimals(e, data[0]);
     }
 
     // Get title from metadata
