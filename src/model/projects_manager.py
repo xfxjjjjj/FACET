@@ -26,8 +26,23 @@ class Project:
         # TODO something to check csv and metadata exists after we finalise new format
         return True
 
+    def __copy_func(self, src, dst):
+        if os.path.isdir(dst):
+            dst = os.path.join(dst, os.path.basename(src))
+        if os.path.exists(dst):
+            # don't override if already file existed
+            # keep both versions instead
+            os.rename(dst, f'{dst}-backup')
+        shutil.copy2(src, dst)
+
     def repairWith(self, validProjPath):
-        raise NotImplementedError()
+        """
+        Assuming that this project is broken (but not guaranteed to be completely broken), it
+        fixes it by copying the missing components from /app/csv-storage/proj/default-project
+        :param validProjPath: Default project folder path
+        :return: None
+        """
+        shutil.copytree(src = validProjPath, dst = self.dir, dirs_exist_ok=True, copy_function = self.__copy_func)
 
     def getReportContents(self) -> str:
         with open(self.__reportPath(), "r") as reportMd:
