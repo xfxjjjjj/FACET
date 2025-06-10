@@ -29,6 +29,7 @@ app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
 # Derived settings from either the default configuration or local configuration
 app.config["PROJ"] = app.config["VOLUME"] + '/proj'
 app.config["HTML"] = app.config["VOLUME"] + '/html'
+app.config["DEFAULT_PROJECT"] = app.config["PROJ"] + '/default-project'
 app.config["TEMPLATES"] = app.config["VOLUME"] + '/templates'
 
 logger = logging.getLogger(__name__)
