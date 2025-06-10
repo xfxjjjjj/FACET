@@ -2,6 +2,7 @@
     --red: #C33C54;
     --green: #609515;
     --lightgreen: lightgreen;
+    --gray: gray;
 }
 
 /* DEFAULTS */
@@ -58,7 +59,6 @@ img {
 
 #login_window {
     position:absolute;
-    background-color: white !important;
     margin: auto auto;
 
     text-align:center;
@@ -106,6 +106,7 @@ img {
     padding-left:2vw;
     height: 5vh;
     width: 25%;
+    border: 1px solid var(--red);
 }
 
 #username_row #password_row {
@@ -114,11 +115,11 @@ img {
 }
 
 #login_button {
-    width: 40%;
+    width: 50%;
     height: 5vh;
     display: block;
     text-align: center;
-    padding-left:30%;
+    margin-left:25%;
 }
 
 #upload_data_div {
@@ -174,7 +175,7 @@ img {
 
 .clickable {
     padding-top:3vh;
-    border: 2px solid black;
+    border: 2px solid var(--gray);
     padding: 1vh 4vw;
 }
 
@@ -196,40 +197,6 @@ img {
 
 #url_show_div {
     display:none;
-}
-
-.popup_window {
-    z-index:10000;
-
-    position:absolute;
-    top:0;
-    left:0;
-
-    overflow:scroll;
-    width:100vw;
-    height:100vh;
-
-    display: none;
-}
-
-.popup_info {
-    background-color:lightgray;
-
-    z-index:10000;
-    align-items: center;
-    justify-content: center;
-    width: 40vw;
-    height: 30vh;
-
-    position:absolute;
-    left:30vw;
-    top:30vh;
-
-    text-align: center;
-    border: 2px solid var(--red);
-    border-radius: 1.5vh;
-
-    color: black;
 }
 
 #info_text_window {

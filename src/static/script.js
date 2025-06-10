@@ -6,12 +6,24 @@ document.getElementById("finalise_report_button").addEventListener("click", subm
 var reportURL;
 
 function checkTitleDefined() {
-    const title = document.getElementById("title_of_report").value;
-    if (title !== null && title !== undefined && title !== "") {
-        document.getElementById("title_of_report").style.borderColor = "var(--green)"
+    checkRequiredTextInput("title_of_report")
+}
+
+function checkRequiredTextInput(id) {
+    const value = document.getElementById(id).value;
+    if (value !== null && value !== undefined && value !== "") {
+        document.getElementById(id).style.borderColor = "var(--green)"
     } else {
-        document.getElementById("title_of_report").style.borderColor = "var(--red)"
+        document.getElementById(id).style.borderColor = "var(--red)"
     }
+}
+
+function registerAsRequired(id) {
+    document.getElementById(id).addEventListener("click", () => {
+        checkRequiredTextInput(id)
+    })
+
+    checkRequiredTextInput(id)
 }
 
 function checkFileUploaded() {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		
+        <!-- Google fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+	</head>
+	
+	<body>
+		<!-- <div id="navbar">
+			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
+		</div> -->
+
+        <div id="main_window">
+
+            <br />
+            <br />
+
+            <h1 style="text-align:center;">Sign up</h1>
+
+            <div id="login_window">
+                <div style="display:block; width:100%; height:100%;">
+                    <div id="username_row">
+                        <p class="login_label_text">Institution Name</p><input class="login_input_field" id="institution_signup_entry" type="text" name="username">
+                    </div>
+                    <div id="password_row">
+                        <p class="login_label_text">Access Password  </p><input class="login_input_field" id="password_signup_entry" type="password" name="password">
+                    </div>
+                    <br \>
+                    <br \>
+                    <button id="" class="clickable"> Sign up </button>
+                </div>
+            </div>
+
+            
+        </div>
+	</body>
+	
+	<script src="{{url_for('static', filename='authentication/signup.js')}}"></script>
+</html>

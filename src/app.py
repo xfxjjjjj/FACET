@@ -83,6 +83,10 @@ def getReport(uuid_resource_path, file='report.html'):
             return send_from_directory(app.config['JEKYLL'], replacementPath)
     return send_from_directory(app.config["HTML"], os.path.join(uuid_resource_path, file))
 
+@app.route('/signup')
+def signup():
+    return render_template('signup.html')
+
 
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
@@ -157,6 +161,17 @@ def saveCSV():
         return
 
     csvFile.save(os.path.join(app.config["PROJ"], session['proj_id'], 'csv', request.data.get("date") + ".csv"))
+
+@app.route("/createNewDashboard", methods = ['POST'])
+def createNewDashboard():
+    """
+    Expecting {
+        "institution" : INSTITUTION NAME,
+        "password" : PASSWORD
+    }
+    :return: Nothing
+    """
+
 
 @app.route('/data/<institution_name>')
 def getData(institution_name):
