@@ -87,6 +87,9 @@ def getReport(uuid_resource_path, file='report.html'):
 def signup():
     return render_template('signup.html')
 
+@app.route("/editDashboard")
+def editDashboard():
+    return render_template('dashboardEdit.html')
 
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
@@ -110,12 +113,12 @@ def generateReport():
     :return: Success, and if successful, the UUID (unique identifier) for the report
     """
     # Verifies that the file sent to us is valid
-    uploadedFile = request.files['file']
-    if uploadedFile.filename == '':
-        return {
-            "success": "false",
-            "message": "malformed request: file was not included with the request"
-        }
+    # uploadedFile = request.files['file']
+    # if uploadedFile.filename == '':
+    #     return {
+    #         "success": "false",
+    #         "message": "malformed request: file was not included with the request"
+    #     }
 
     project = getProject()
 
@@ -136,9 +139,9 @@ def generateReport():
     projPath = os.path.join(app.config["PROJ"], project.uuid())
     if not os.path.exists(projPath):
         os.mkdir(projPath)
-
-    # saves csv in proj path
-    uploadedFile.save(os.path.join(projPath, "data.csv"))
+    #
+    # # saves csv in proj path
+    # uploadedFile.save(os.path.join(projPath, "data.csv"))
 
     return {
         "success" : "true",
@@ -160,7 +163,9 @@ def saveCSV():
     if csvFile.filename == '':
         return
 
-    csvFile.save(os.path.join(app.config["PROJ"], session['proj_id'], 'csv', request.data.get("date") + ".csv"))
+    csvFile.save(os.path.join(app.config["PROJ"], session['proj_id'], 'csv', request.form.get("date") + ".csv"))
+
+    return {"success" : "true", "uuid" : session['proj_id']}
 
 @app.route("/createNewDashboard", methods = ['POST'])
 def createNewDashboard():
@@ -174,7 +179,22 @@ def createNewDashboard():
 
     institutionName = request.form.get('institution')
     password = request.form.get('password')
-    projManager.createNewProject(password)
+
+    # If Project Manager finds a dashboard with this institution already, return failure
+    if projManager.getProject(institutionName) is not None:
+        return {
+            "success" : "false",
+            "reason" : "Found existing institution dashboard"
+        }
+
+    newProject = projManager.createNewProject(password)
+    newProject.writeProjectName(institutionName)
+
+    # Add institution as UUID in session cookies
+
+    return {
+        "success" : "true"
+    }
     
 
 @app.route('/data/<institution_name>')

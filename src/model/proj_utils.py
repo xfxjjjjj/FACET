@@ -24,3 +24,11 @@ def mkUUIDFolder(dir : str, prefix='', suffix='', length=8, maxAttempts=20):
             continue  # Try again if name already exists
     return None
 
+
+# Generates an empty folder for the institution with file path /csv-storage/proj/INSTITUTION NAME
+def mkInstitutionFolder(dir : str, institutionName : str):
+    name = institutionName
+    folder = path.join(dir, name)
+    # Assume this is successful (someone else will handle the error)
+    mkdir(folder)
+    return folder

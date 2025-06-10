@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		
+        <!-- Google fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+		<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+	</head>
+	
+	<body>
+		<!-- <div id="navbar">
+			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
+		</div> -->
+
+        <div id="main_window">
+
+            <br />
+            <br />
+
+            <h1>Dashboard Editing</h1>
+            <h2>Update Dashboard</h2>
+
+            <div id="upload_data_div">
+                <label for="file" style="
+                    display:inline-block;
+                ">
+                    <div id ="upload_button" style="
+                        background-color: lightgray;
+                        padding: 0 2vw;
+                        border-radius:1.5vh;
+                        border: 2px solid var(--red);
+                    ">
+                        <img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
+                        <p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
+                    </div>
+                </label>
+                <input type="file" id="file" name="avatar" accept=".csv" style="display:none">
+            </div>
+
+            <div id="">
+                <label for="dateForData">Date of Data <br></label>
+                <input type="text" placeholder="yyyy-mm" pattern="\d{4}-\d{2}" required id="dateForData" name="dateForData" title="YYYY-MM">
+            </div>
+
+            <div>
+                <button id="uploadCSVwithDate">Submit</button>
+            </div>
+
+            <a href="{{ url_for('customiseReport') }}">
+            <button id="customiseReportButton" class="clickable">Further customise your report</button>
+            </a>
+
+            <input type="text" id="title_of_report" placeholder="Title of Report">
+
+            <button id="finalise_report_button" class="clickable">Create Report!</button>
+
+        </div>
+	</body>
+	
+	<script src="{{url_for('static', filename='dashboard_editing/script.js')}}"></script>
+</html>

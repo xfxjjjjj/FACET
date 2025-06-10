@@ -148,7 +148,7 @@ class ProjectsManager:
             return False
         return True
 
-    def createNewProject(self, accessHash = '') -> Project:
+    def createNewProject(self, institutionName, accessHash = '') -> Project:
         uuidPath = mkUUIDFolder(self.__projFolder(), prefix='', suffix='', length=8, maxAttempts=20)
         if uuidPath is None:
             logger.error('Failed to create new project folder')

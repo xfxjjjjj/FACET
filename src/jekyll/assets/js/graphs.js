@@ -550,7 +550,9 @@ function calculateGrade() {
     // Get data from server
     let response = await axios.get("/data/" + uuid);
     console.log(response);
-    let data = response.data;
+
+    // Data is array
+    let data = response.data.data;
 
     // Use data in graphs
     for (e of document.getElementsByClassName("emissionsByFood")) {
