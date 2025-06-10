@@ -1,4 +1,6 @@
+import json
 import logging
+import os
 import shutil
 
 from .proj_utils import mkUUIDFolder
@@ -44,6 +46,10 @@ class ProjectsManager:
             raise Exception('Jekyll path is not valid')
 
     def __htmlPath(self):
+        """
+        Returns the HTML path, i.e.,
+        /csv-storage/html/imperial
+        """
         return self.htmlpath
 
     def __projFolder(self):
@@ -84,7 +90,7 @@ class ProjectsManager:
             return False
         return True
 
-    def createNewProject(self):
+    def createNewProject(self, accessHash = ''):
         uuidPath = mkUUIDFolder(self.__projFolder(), prefix='', suffix='', length=8, maxAttempts=20)
         if uuidPath is None:
             logger.error('Failed to create new project folder')
@@ -94,7 +100,18 @@ class ProjectsManager:
         # Copy the default template into the PROJ/UUID folder
         shutil.copytree(self.__defaultProjPath(), uuidPath, dirs_exist_ok=True)
 
-        return path.basename(uuidPath)
+        # Finds UUID
+        uuid = path.basename(uuidPath)
+
+        # Create access metadata
+        metadata = {
+            'accessHash': accessHash,
+        }
+        json.dump(metadata, open(
+            os.path.join(self.__projPath(uuid), "metadata.json"),
+            mode = 'x'))
+
+        return uuid
 
     def getProject(self, uuid):
         project = Project(self.__projPath(uuid))
