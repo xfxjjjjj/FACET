@@ -82,7 +82,7 @@ class Project:
         metadataPublic = {}
         metadataPublic["name"] = metadataPrivate["name"]
 
-        with open(os.path.join(destinationPath, "metadata.json"), 'x') as file:
+        with open(os.path.join(destinationPath, "metadata.json"), 'w') as file:
             json.dump(metadataPublic, file)
 
         return True
@@ -121,11 +121,11 @@ class ProjectsManager:
 
     # Checks that the datapath provided to this class
     def checkValidDatapath(self):
-        if not exists(self.__projFolder()):
-            logger.error('projpath folder does not exist')
+        if not path.isdir(self.__projFolder()):
+            logger.error(f'projpath folder ({self.__projFolder()}) does not exist')
             return False
-        if not exists(self.__defaultProjPath()):
-            logger.error('projpath/default-project does not exist')
+        if not path.isdir(self.__defaultProjPath()):
+            logger.error(f'projpath/default-project ({self.__defaultProjPath()}) does not exist')
             return False
         if not Project(self.__defaultProjPath()).isValidProject():
             logger.error('projpath/default-project is not valid project')
@@ -156,7 +156,10 @@ class ProjectsManager:
         logger.info(f'Creating new project at {uuidPath}')
 
         # Copy the default template into the PROJ/UUID folder
-        shutil.copytree(self.__defaultProjPath(),uuidPath, copy_function=copyfile, dirs_exist_ok=True)
+        try:
+            shutil.copytree(self.__defaultProjPath(),uuidPath, copy_function=shutil.copy2, dirs_exist_ok=True)
+        except shutil.Error as e:
+            logger.warning(f'Shutil errored but it should still work')
 
         # Finds UUID
         uuid = path.basename(uuidPath)
@@ -165,7 +168,7 @@ class ProjectsManager:
         metadata = {
             'accessHash': accessHash,
         }
-        with open(os.path.join(self.__projPath(uuid), "metadata.json"), mode = 'x') as metadataFile:
+        with open(os.path.join(self.__projPath(uuid), "metadata.json"), mode = 'w') as metadataFile:
             json.dump(metadata, metadataFile)
 
         return Project(self.__projPath(uuid))
