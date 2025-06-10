@@ -550,16 +550,16 @@ function calculateGrade() {
     // Get data from server
     let response = await axios.get("/data/" + uuid);
     console.log(response);
-    let data = response.data.data;
+    let data = response.data;
 
     // Use data in graphs
     for (e of document.getElementsByClassName("emissionsByFood")) {
         console.log(e);
-        drawEmissionsDoughnut(e, data[0]);
+        drawEmissionsDoughnut(e, data[0].data);
     }
     for (e of document.getElementsByClassName("radarLancet")) {
         console.log(e);
-        drawRadarLancet(e, data[0]);
+        drawRadarLancet(e, data[0].data);
     }
     for (e of document.getElementsByClassName("emissionsOverTime")) {
         console.log(e);
@@ -567,11 +567,11 @@ function calculateGrade() {
     }
     // for (e of document.getElementsByClassName("emissionsByStrategy")) {
     //     console.log(e);
-    //     drawHorizontalBar(e, data[0]);
+    //     drawHorizontalBar(e, data[0].data);
     // }
     for (e of document.getElementsByClassName("animalCounts")) {
         console.log(e);
-        drawNumberOfAnimals(e, data[0]);
+        drawNumberOfAnimals(e, data[0].data);
     }
 
     // Get title from metadata
