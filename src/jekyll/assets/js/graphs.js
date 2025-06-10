@@ -626,7 +626,7 @@ function calculateGrade() {
     for (e of document.getElementsByClassName("score-container")) {
         e.innerHTML = ` \
         <h3 id="grade">${grade}</h3> \
-        <p>Imperial was within the EAT-Lancet recommendations \
+        <p>institution-name was within the EAT-Lancet recommendations \
         for 4 foods, scoring a ${grade} overall.</p> \
         `;
     }
