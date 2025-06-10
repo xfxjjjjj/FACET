@@ -89,12 +89,15 @@ class Project:
 
 
 class ProjectsManager:
-    def __init__(self, projpath, htmlpath, jekyllpath):
+    def __init__(self, projpath, defaultProjPath, htmlpath, jekyllpath):
         self.projpath = projpath
         self.htmlpath = htmlpath
         self.jekyllpath = jekyllpath
+        self.defaultProjPath = defaultProjPath
         if not self.checkValidDatapath():
             raise Exception('Datapath is not valid')
+        if not Project(defaultProjPath).isValidProject():
+            raise Exception('Default project is not valid')
         if not self.checkValidHtmlpath():
             raise Exception('Htmlpath is not valid')
         if not self.checkValidJekyllpath():
@@ -114,7 +117,7 @@ class ProjectsManager:
         return path.join(self.projpath, uuid)
 
     def __defaultProjPath(self):
-        return join(self.__projFolder(), 'default-project')
+        return self.defaultProjPath
 
     def __jekyllPath(self):
         return self.jekyllpath
@@ -172,6 +175,10 @@ class ProjectsManager:
             json.dump(metadata, metadataFile)
 
         return Project(self.__projPath(uuid))
+
+    def checkValidProject(self, uuid):
+        project = Project(self.__projPath(uuid))
+        return project.isValidProject()
 
     def getProject(self, uuid):
         project = Project(self.__projPath(uuid))

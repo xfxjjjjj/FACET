@@ -1,16 +1,12 @@
-import json
 import csv
 import logging
 import os
-import shutil
 
 from flask import Flask, request, render_template, send_from_directory, abort, session, redirect, \
     url_for, jsonify
 from pathlib import Path
-from werkzeug.utils import secure_filename
 
 from model import ProjectsManager, Project
-from model.jekyll_helpers import generate_report, mkdtemp_alnum
 
 app = Flask(__name__)
 
@@ -22,21 +18,25 @@ app.secret_key = '0x9dd0afb5e1a98d188e361c48e40346a46ea924e67892c72b71d088f493bc
 app.config["VOLUME"] = '/csv-storage'
 app.config["JEKYLL"] = '/app/jekyll'
 app.config["LIVERELOAD"] = False
-
 # Local application settings
 app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
 
 # Derived settings from either the default configuration or local configuration
 app.config["PROJ"] = app.config["VOLUME"] + '/proj'
 app.config["HTML"] = app.config["VOLUME"] + '/html'
-app.config["DEFAULT_PROJECT"] = app.config["PROJ"] + '/default-project'
+app.config["DEFAULT_PROJECT"] = os.path.join('./csv-storage', 'proj', 'default-project')
 app.config["TEMPLATES"] = app.config["VOLUME"] + '/templates'
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.DEBUG)
 
 # Create the class to handle the data for the site
-projManager = ProjectsManager(projpath=app.config["PROJ"], htmlpath=app.config["HTML"], jekyllpath=app.config["JEKYLL"])
+projManager = ProjectsManager(
+    projpath=app.config["PROJ"],
+    defaultProjPath=app.config["DEFAULT_PROJECT"],
+    htmlpath=app.config["HTML"],
+    jekyllpath=app.config["JEKYLL"]
+)
 
 # == == == == == == == == == == == == == == == == == == == ==
 # Page and URL routing
@@ -50,21 +50,9 @@ def index():
         session['proj_id'] = uuid
     return render_template('index.html')
 
-def getProject() -> Project:
-    projId = session['proj_id']
-    if not projId is None:
-        return projManager.getProject(projId)
-    else:
-        project = projManager.createNewProject()
-        session['proj_id'] = project.uuid()
-        return project
-
-@app.route("/customiseReport")
-def customiseReport():
-    return render_template(
-        'customiseReport.html',
-        reportContents=getProject().getReportContents()
-    )
+@app.route("/login.html")
+def login():
+    return render_template('login.html')
 
 @app.route("/icons/<path:name>")
 def deliverIcons(name):
@@ -83,24 +71,45 @@ def getReport(uuid_resource_path, file='report.html'):
             return send_from_directory(app.config['JEKYLL'], replacementPath)
     return send_from_directory(app.config["HTML"], os.path.join(uuid_resource_path, file))
 
+@app.route("/customiseReport")
+def customiseReport():
+    if session.get('proj_id') is None:
+        return redirect(url_for('login'))
+
+    project = projManager.getProject(session['proj_id'])
+    return render_template(
+        'customiseReport.html',
+        reportContents=project.getReportContents()
+    )
+
 @app.route('/signup')
 def signup():
     return render_template('signup.html')
 
 @app.route("/editDashboard")
 def editDashboard():
+    if session.get('proj_id') is None:
+        return redirect(url_for('login'))
+
     return render_template('dashboardEdit.html')
+
+@app.route('/login')
+def loginPage():
+    return render_template('login.html')
 
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
 
 @app.route("/saveMarkdownReport", methods = ['POST'])
 def saveReport():
+    if session.get('proj_id') is None:
+        return redirect(url_for('login'))
+    project = projManager.getProject(session['proj_id'])
+
     file_contents = request.form.get('markdown')
     if file_contents is None:
         logger.debug('Malformed post request for /saveReport, markdown text not in request.')
         return abort(404)
-    project = getProject()
     project.writeReport(file_contents)
     projManager.compileProject(project)
     return redirect(url_for('index'))
@@ -119,8 +128,9 @@ def generateReport():
     #         "success": "false",
     #         "message": "malformed request: file was not included with the request"
     #     }
-
-    project = getProject()
+    if session.get('proj_id') is None:
+        return redirect(url_for('login'))
+    project = projManager.getProject(session['proj_id'])
 
     projName = request.form.get('name')
     if projName is not None:
@@ -174,6 +184,8 @@ def createNewDashboard():
         "institution" : INSTITUTION NAME,
         "password" : PASSWORD
     }
+
+    Creates a new project for this institution, which they can then uploaded data
     :return: Nothing
     """
 
@@ -195,7 +207,20 @@ def createNewDashboard():
     return {
         "success" : "true"
     }
-    
+
+@app.route("/login", methods = ['POST'])
+def institutionLogin():
+    # Check login against the hash stored in /csv-storage/proj/metadata.json, and if successful, sets the session cookie UUID with the institution name
+    # so other pages detect which institutions' data and report to show
+    if request.form.get('username') is None:
+        return redirect(url_for('login'))
+    if request.form.get('password') is None:
+        return redirect(url_for('login'))
+    # TODO password authentication
+    if not projManager.checkValidProject(request.form.get('username')):
+        return redirect(url_for('login'))
+    session['proj_id'] = request.form.get('username')
+    return redirect(url_for('editDashboard'))
 
 @app.route('/data/<institution_name>')
 def getData(institution_name):
@@ -209,7 +234,7 @@ def getData(institution_name):
     csvStorePath = os.path.join(app.config["PROJ"], institution_name + '/csv')
     for file in os.listdir(csvStorePath):
         if file.endswith('.csv'):
-            with open(csvStorePath + "/" + file, mode = 'r', newline = '') as csvFile:
+            with open(csvStorePath + "/" + file, mode = 'r', encoding='utf-8-sig') as csvFile:
                 returnList.append({
                     "date" : Path(file).stem,
                     "data" : processReader(csv.DictReader(csvFile))
@@ -223,6 +248,17 @@ def processReader(reader):
     for row in reader:
         returnList.append(row)
     return returnList
+
+# @app.route('/csvsOf/<institution_name>', method=['GET'])
+# def getCSVs(institution_name):
+#     returnList = []
+#
+#     csvStorePath = os.path.join(app.config["PROJ"], institution_name + '/csv')
+#     for file in os.listdir(csvStorePath):
+#         if file.endswith('.csv'):
+#             returnList.append(os.path.basename(file))
+#
+#     return jsonify({"data": returnList})
 
 if __name__ == "__main__":
     livereload = app.config["LIVERELOAD"]

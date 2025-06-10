@@ -3,6 +3,21 @@ document.getElementById("file").addEventListener("click", checkFileUploaded);
 document.getElementById("uploadCSVwithDate").addEventListener("click", uploadCSVwithDate)
 document.getElementById("finalise_report_button").addEventListener("click", submit);
 
+function appendCSVToDisplay(csvFilename) {
+    const csvTable = document.getElementById("csv-table")
+    const newRow = document.createElement('tr');
+    const csvName = document.createElement('td');
+    csvName.textContent = csvFilename
+    newRow.appendChild(csvName)
+    csvTable.appendChild(newRow)
+}
+
+function regenerateCSVDisplay() {
+    csvs = [] // TODO fetch csvs
+    for(i = 0; i < csvs.length; i++) {
+        appendCSVToDisplay(csvs[i])
+    }
+}
 
 async function uploadCSVwithDate() {
 
@@ -23,6 +38,8 @@ async function uploadCSVwithDate() {
     toServer.append("file", csv)
     toServer.append("date", date)
     let response = await axios.post("/saveCSV", toServer)
+
+    regenerateCSVDisplay()
 
     console.log(response.data)
 }

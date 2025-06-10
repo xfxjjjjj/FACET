@@ -294,12 +294,14 @@ function drawRadarLancet(canvas, _data) {
 function drawEmissionsOverTime(canvas, data) {
 
     const foodNames = Object.keys(colors);
+    console.log(foodNames)
 
     const datasets = foodNames.map(foodName => ({
         label: foodName,
         data: data.map(timeObj => {
-            const foundEntry = timeObj.data.find(entry => entry.Name === foodName);
-            return foundEntry ? foundEntry['Emissions (kgCO2e)'] : null;
+            const foundEntry = timeObj.data.find(entry => entry.Name == foodName);
+            console.log(foundEntry);
+            return foundEntry === undefined ? null : foundEntry['Emissions (kgCO2e)'];
         }),
         backgroundColor: colors[foodName],
         fill: true,
@@ -310,7 +312,7 @@ function drawEmissionsOverTime(canvas, data) {
         data: {
             labels: data.map(timeObj => timeObj.date),
             datasets: datasets,
-            
+
         },
         options: {
             responsive: true,
@@ -523,19 +525,23 @@ function calculateGrade() {
     let within50 = lancetPercentages.filter(obj => obj.value <= 1.5 && obj.value >= 0.5).length;
     let within100above = lancetPercentages.filter(obj => obj.value <= 2.0).length;
 
+    let out = { grade: '', within50: within50, within100above: within100above }
+
     if (within50 >= 9 && within100above >= 11) {
-        return 'A';
+        out.grade = 'A';
     } else if (within50 >= 7) {
-        return 'B';
+        out.grade = 'B';
     } else if (within50 >= 5) {
-        return 'C';
+        out.grade = 'C';
     } else if (within50 >= 3) {
-        return 'D';
+        out.grade = 'D';
     } else if (within50 >= 1) {
-        return 'E';
+        out.grade = 'E';
     } else {
-        return 'F';
+        out.grade = 'F';
     }
+
+    return out;
 
 }
 
@@ -576,32 +582,35 @@ function calculateGrade() {
         drawNumberOfAnimals(e, data[0].data);
     }
 
-    // Get title from metadata
-    // fetch('/r/' + uuid + '/metadata.json')
-    // .then(response => {
-    //     if (!response.ok) {
-    //         throw new Error(`HTTP error! Status: ${response.status}`);
-    //     }
-    //     return response.json();
-    // })
-    // .then(data => {
-    //     console.log(data);
-    //     // Replace institution-name with the one provided
-    //     let elems = document.getElementsByClassName("institution-name");
-    //     for (var i = 0; i < elems.length; i++) {
-    //         elems[i].innerHTML = data.name;
-    //     }})
-    // .catch(error => console.error('Failed to fetch data:', error));
-
     // Assemble scorecard
     // Hardcoded for now
     let grade = calculateGrade();
     for (e of document.getElementsByClassName("score-container")) {
         e.innerHTML = ` \
-        <h3 id="grade">${grade}</h3> \
-        <p>institution-name was within the EAT-Lancet recommendations \
-        for 4 foods, scoring a ${grade} overall.</p> \
+        <h3 id="grade">${grade.grade}</h3> \
+        <p><span class="institution-name"></span> was near the EAT-Lancet recommendations \
+        for ${grade.within50} foods, scoring a ${grade.grade} overall.</p> \
         `;
     }
+
+
+    // Get title from metadata
+    let name = 'INSTITUTION NAME';
+    fetch('/r/' + uuid + '/metadata.json')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log(data);
+        name = data.name
+        // Replace institution-name with the one provided
+        let elems = document.getElementsByClassName("institution-name");
+        for (var i = 0; i < elems.length; i++) {
+            elems[i].innerHTML = data.name;
+        }})
+    .catch(error => console.error('Failed to fetch data:', error));
 
 })();
