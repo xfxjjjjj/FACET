@@ -547,7 +547,6 @@ function calculateGrade() {
     // Grades: 0+ : F, 1+ : E, 3+ : D, 5+ : C, 7+ : B, 9+ : A (and none more than 200%)
 
     let within50 = lancetPercentages.filter(obj => obj.value <= 1.5 && obj.value >= 0.5).length;
-    
     let within100above = lancetPercentages.filter(obj => obj.value <= 2.0).length;
 
     if (within50 >= 9 && within100above >= 11) {
@@ -623,8 +622,13 @@ function calculateGrade() {
 
     // Assemble scorecard
     // Hardcoded for now
-
-    console.log(calculateGrade());
-
+    let grade = calculateGrade();
+    for (e of document.getElementsByClassName("score-container")) {
+        e.innerHTML = ` \
+        <h3 id="grade">${grade}</h3> \
+        <p>Imperial was within the EAT-Lancet recommendations \
+        for 4 foods, scoring a ${grade} overall.</p> \
+        `;
+    }
 
 })();
