@@ -145,7 +145,8 @@ class ProjectsManager:
         metadata = {
             'accessHash': accessHash,
         }
-        json.dump(metadata, open(os.path.join(self.__projPath(uuid), "metadata.json"), mode = 'x'))
+        with open(os.path.join(self.__projPath(uuid), "metadata.json"), mode = 'x') as metadataFile:
+            json.dump(metadata, metadataFile)
 
         return Project(self.__projPath(uuid))
 

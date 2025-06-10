@@ -87,13 +87,15 @@ def getReport(uuid_resource_path, file='report.html'):
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
 
-@app.route("/saveReport", methods = ['POST'])
+@app.route("/saveMarkdownReport", methods = ['POST'])
 def saveReport():
     file_contents = request.form.get('markdown')
     if file_contents is None:
         logger.debug('Malformed post request for /saveReport, markdown text not in request.')
         return abort(404)
-    getProject().writeReport(file_contents)
+    project = getProject()
+    project.writeReport(file_contents)
+    projManager.compileProject(project)
     return redirect(url_for('index'))
 
 @app.route("/generateReport", methods = ['POST'])
@@ -179,58 +181,7 @@ def processReader(reader):
     returnList = []
     for row in reader:
         returnList.append(row)
-
     return returnList
-
-@app.route('/getMarkdownReport/<path:uuid>')
-def getMarkdownOfReport(uuid):
-    """
-    Assuming that the UUID has an associated markdown, returns the contents of the markdown file as plain text to be edited clientside
-    """
-    with open(os.path.join(app.config["PROJ"], secure_filename(uuid) + '/report.md'), 'r') as file:
-        file_content = file.read()
-    return {
-        "markdown" : file_content
-    }
-
-@app.route("/saveMarkdownReport")
-def saveMarkdownOfReport(uuid):
-    """
-    Assuming that the UUID has a corresponding folder in proj, saves the plain text provided in the JSON post to that file
-    """
-
-    # Definitions
-    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid), 'report.md')
-
-    compiledReportFolder = os.path.join(app.config["PROJ"], secure_filename(uuid))
-    metadataLocation = compiledReportFolder + "/metadata.json"
-
-    # Save Markdown
-    newMarkdownContent = request.form.get("markdown")
-    with open(reportMarkdownLocation, 'w') as file:
-        file.write(newMarkdownContent)
-
-    # Delete the final report html from /csv-storage/html/<UUID>
-    # Saving metadata
-    with open(metadataLocation, 'r') as file:
-        metadata = json.load(file)
-
-    # Call Jekyll to build using report.md from /csv-storage/proj/<UUID>/report.md
-    returnedUUID = generate_report(
-        markdown_file = reportMarkdownLocation,
-        baseurl = '/r/',
-        report_folder = app.config["HTML"],
-        jekyll_path = app.config["JEKYLL"],
-        destinationDirectory = compiledReportFolder,
-    )
-
-    if returnedUUID != uuid:
-        logger.error("Saved report is not where it should be!")
-        return {
-            "success" : "false"
-        }
-
-    return {"success" : "true"}
 
 if __name__ == "__main__":
     livereload = app.config["LIVERELOAD"]
