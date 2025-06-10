@@ -27,13 +27,8 @@ class Project:
         return True
 
     def __copy_func(self, src, dst):
-        if os.path.isdir(dst):
-            dst = os.path.join(dst, os.path.basename(src))
-        if os.path.exists(dst):
-            # don't override if already file existed
-            # keep both versions instead
-            os.rename(dst, f'{dst}-backup')
-        shutil.copy2(src, dst)
+        if not os.path.exists(dst):
+            shutil.copy2(src, dst)
 
     def repairWith(self, validProjPath):
         """
