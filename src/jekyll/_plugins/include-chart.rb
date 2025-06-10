@@ -9,7 +9,7 @@ module Jekyll
 
             def render(context)
                 return p <<HERE
-<div class="middle-graph">
+<div>
     <canvas class="#{@chart_name}" style="border: 2px;"></canvas>
 </div>
 HERE
