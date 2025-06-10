@@ -16,6 +16,8 @@ async function sendForm() {
     toServer.append("password", institutionPassword)
     let response = await axios.post("/createNewDashboard", toServer)
 
+    // TODO Require pivot on backend for dashboard based system
+
     console.log(response.data)
 }
 
