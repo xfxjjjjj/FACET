@@ -26,7 +26,7 @@ python3 app.py
 /csv-storage/proj<institution name>/                - stores the webpages that jekyll generates 
 /csv-storage/proj/<institution name>/csv/           - stores the CSVs that the server will get the data from
 /csv-storage/proj/<institution name>/report.md      - stores the markdown that jekyll needs to generate pages from
-/csv-storage/proj/<institution name>/metadata.json  - provides access control for uploading new data
+/csv-storage/proj/<institution name>/metadata.json  - provides access control for uploading new data, as well as institution name
 
 /csv-storage/html/<institution name>/               - stores the files associated with the institution's report
 /csv-storage/html/<institution name>/dashboard.html - the dashboard shown to the users

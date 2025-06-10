@@ -57,6 +57,7 @@ Expect:
 ```@json
 {
     file : <file>
+    date : < yyyy - mm >
 }
 ```
 

@@ -4,7 +4,9 @@ import logging
 import os
 import shutil
 
-from flask import Flask, request, render_template, send_from_directory, abort, session, redirect, url_for
+from flask import Flask, request, render_template, send_from_directory, abort, session, redirect, \
+    url_for, jsonify
+from pathlib import Path
 from werkzeug.utils import secure_filename
 
 from python.jekyll_helpers import generate_report, mkdtemp_alnum
@@ -179,25 +181,50 @@ def generateReport():
         "url" : proj_id
     }
 
-@app.route('/data/<path:uuid>')
-def getData(uuid):
+@app.route("/saveCSV", methods = ['POST'])
+def saveCSV():
+    """
+    Expecting {
+        file : FILE
+        date : YYYY-MM
+    }
+
+    Assumes the user is logged in with session already
+    :return: Nothing
+    """
+    csvFile = request.files.get('file')
+    if csvFile.filename == '':
+        return
+
+    csvFile.save(os.path.join(app.config["PROJ"], session['proj_id'], 'csv', request.data.get("date") + ".csv"))
+
+@app.route('/data/<institution_name>')
+def getData(institution_name):
     """
     Get a JSON containing all the data from the CSV stored associated with the UUID provided
     """
-    with open(os.path.join(app.config["PROJ"], secure_filename(uuid) + '/data.csv'), newline='') as csvfile:
-        reader = csv.DictReader(csvfile)
-        dictionary = processReader(reader)
 
-    return {"success" : "true", "data" : dictionary}
+    # Go to /csv-storage/proj/INSTITUTION_NAME/csv and read all the csvs there
+    returnList = []
+
+    csvStorePath = os.path.join(app.config["PROJ"], institution_name + '/csv')
+    for file in os.listdir(csvStorePath):
+        if file.endswith('.csv'):
+            with open(csvStorePath + "/" + file, mode = 'r', newline = '') as csvFile:
+                returnList.append({
+                    "date" : Path(file).stem,
+                    "data" : processReader(csv.DictReader(csvFile))
+                })
+
+    return jsonify({"data" : returnList})
 
 # Processes reader and returns a dictionary
 def processReader(reader):
-    dictionary = {"success" : "true"}
-    fieldnames = reader.fieldnames
+    returnList = []
     for row in reader:
-        dictionary[row[fieldnames[0]]] = row
+        returnList.append(row)
 
-    return dictionary
+    return returnList
 
 @app.route('/getMarkdownReport/<path:uuid>')
 def getMarkdownOfReport(uuid):
