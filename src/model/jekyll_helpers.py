@@ -66,9 +66,8 @@ def mkdtemp_alnum(dir=None, prefix='', suffix='', length=8):
 def generate_report(
         markdown_file,
         baseurl,
-        report_folder="/csv-storage/html/",
-        jekyll_path="./jekyll",
-        destinationDirectory = ""
+        report_dir,
+        jekyll_path,
 ):
     """
     Sets up for a call to Jekyll after performing input verification.
@@ -77,27 +76,20 @@ def generate_report(
         The path of the markdown file can be a relative or absolute path, ex ./example0/report.md
     :param baseurl:
         The baseurl that the reports will be served from
-    :param report_folder:
+    :param report_dir:
         The folder where the finalised html css js files will be put
     :param jekyll_path:
         The folder of the jekyll project
-    :param destinationDirectory:
-        Destination directory. If empty, then assumed that we need to create a new report. If not empty, then we use the destination directory instead of creating a new report
     :return:
-        UUID of the where the report is stored
+        UUID of the where the report is stored, None if report generation failed
     """
 
     if not os.path.exists(markdown_file):
         logger.error(f'"{markdown_file}" markdown file does not exist, skipping generation')
         return None
-    if not os.path.exists(report_folder):
-        logger.error(f'"{report_folder}" report folder does not exist, skipping generation')
+    if not os.path.exists(report_dir):
+        logger.error(f'"{report_dir}" report folder does not exist, skipping generation')
         return None
-
-    if destinationDirectory == "":
-        report_dir = mkdtemp_alnum(dir=report_folder)
-    else:
-        report_dir = destinationDirectory
 
     logger.debug(f'Generating report from "{markdown_file}" using "{jekyll_path}" project to "{report_dir}"')
 
@@ -114,7 +106,7 @@ title: Greenhouse Gas Assessment of Food Purchased
     call_jekyll(
         jekyll_output_path=report_dir,
         jekyll_path=jekyll_path,
-        jekyll_baseurl=os.path.join(baseurl, os.path.basename(report_dir)),
+        jekyll_baseurl=baseurl,
     )
 
     return os.path.basename(report_dir)

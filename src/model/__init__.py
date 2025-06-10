@@ -1,1 +1,1 @@
-from .projects_manager import ProjectsManager
+from .projects_manager import ProjectsManager, Project

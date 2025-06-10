@@ -3,6 +3,7 @@ import logging
 import os
 import shutil
 
+from .jekyll_helpers import generate_report, mkdtemp_alnum
 from .proj_utils import mkUUIDFolder
 from os import path, PathLike
 from os.path import exists, join
@@ -15,6 +16,9 @@ class Project:
 
     def __reportPath(self):
         return join(self.dir, 'report.md')
+
+    def uuid(self):
+        return path.basename(self.dir)
 
     def isValidProject(self) -> bool:
         if not path.exists(self.dir):
@@ -43,6 +47,27 @@ class Project:
         with open(self.__reportPath(), "r") as reportMd:
             return reportMd.read()
 
+    def writeReport(self, contents) -> None:
+        with open(self.__reportPath(), "w") as reportMd:
+            reportMd.write(contents)
+
+    def writeProjectName(self, projectName):
+        raise NotImplementedError()
+
+    def compileTo(self, jekyllPath, destinationPath, baseurl) -> bool:
+        # TODO check that project name is in metadata
+        # Check that csv data exists, etc.
+        if not os.path.exists(destinationPath):
+            os.mkdir(destinationPath)
+        generate_report(
+            markdown_file = self.__reportPath(),
+            baseurl = baseurl,
+            report_dir = destinationPath,
+            jekyll_path = jekyllPath,
+        )
+        return True
+
+
 class ProjectsManager:
     def __init__(self, projpath, htmlpath, jekyllpath):
         self.projpath = projpath
@@ -70,6 +95,9 @@ class ProjectsManager:
 
     def __defaultProjPath(self):
         return join(self.__projFolder(), 'default-project')
+
+    def __jekyllPath(self):
+        return self.jekyllpath
 
     # Checks that the datapath provided to this class
     def checkValidDatapath(self):
@@ -100,7 +128,7 @@ class ProjectsManager:
             return False
         return True
 
-    def createNewProject(self, accessHash = ''):
+    def createNewProject(self, accessHash = '') -> Project:
         uuidPath = mkUUIDFolder(self.__projFolder(), prefix='', suffix='', length=8, maxAttempts=20)
         if uuidPath is None:
             logger.error('Failed to create new project folder')
@@ -117,11 +145,9 @@ class ProjectsManager:
         metadata = {
             'accessHash': accessHash,
         }
-        json.dump(metadata, open(
-            os.path.join(self.__projPath(uuid), "metadata.json"),
-            mode = 'x'))
+        json.dump(metadata, open(os.path.join(self.__projPath(uuid), "metadata.json"), mode = 'x'))
 
-        return uuid
+        return Project(self.__projPath(uuid))
 
     def getProject(self, uuid):
         project = Project(self.__projPath(uuid))
@@ -130,8 +156,12 @@ class ProjectsManager:
             project.repairWith(self.__defaultProjPath())
         return project
 
-    def compileProject(self, uuid):
-        raise NotImplementedError()
+    def compileProject(self, project : Project):
+        project.compileTo(
+            jekyllPath = self.__jekyllPath(),
+            destinationPath = path.join(self.__htmlPath(), project.uuid()),
+            baseurl = '/r/' + project.uuid(),
+        )
 
     def deleteProject(self, uuid):
         raise NotImplementedError()

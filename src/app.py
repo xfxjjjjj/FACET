@@ -9,7 +9,7 @@ from flask import Flask, request, render_template, send_from_directory, abort, s
 from pathlib import Path
 from werkzeug.utils import secure_filename
 
-from model import ProjectsManager
+from model import ProjectsManager, Project
 from model.jekyll_helpers import generate_report, mkdtemp_alnum
 
 app = Flask(__name__)
@@ -43,26 +43,28 @@ projManager = ProjectsManager(projpath=app.config["PROJ"], htmlpath=app.config["
 @app.route("/")
 def index():
     if 'proj_id' not in session:
-        uuid = projManager.createNewProject()
+        uuid = projManager.createNewProject().uuid()
         if uuid is None:
             logger.error('Failed to create new project, uuid is None')
             abort(502)
         session['proj_id'] = uuid
     return render_template('index.html')
 
-def getProjIDOrNewProj():
+def getProject() -> Project:
     projId = session['proj_id']
-    if projId is None:
-        projId = projManager.createNewProject()
-    return projId
+    if not projId is None:
+        return projManager.getProject(projId)
+    else:
+        project = projManager.createNewProject()
+        session['proj_id'] = project.uuid()
+        return project
 
 @app.route("/customiseReport")
 def customiseReport():
-    projId = getProjIDOrNewProj()
-    if projId is None:
-        return abort(502) # TODO better error
-    project = projManager.getProject(projId)
-    return render_template('customiseReport.html', reportContents=project.getReportContents())
+    return render_template(
+        'customiseReport.html',
+        reportContents=getProject().getReportContents()
+    )
 
 @app.route("/icons/<path:name>")
 def deliverIcons(name):
@@ -91,17 +93,7 @@ def saveReport():
     if file_contents is None:
         logger.debug('Malformed post request for /saveReport, markdown text not in request.')
         return abort(404)
-
-    proj_id = getProjIDOrNewProj()
-    if proj_id is None:
-        logger.error('Project id not set, could not save customized report.')
-        return abort(502)
-
-    reportPath = os.path.join(app.config["PROJ"], proj_id, "report.md")
-    logger.info(f'Correct post request, saving to {reportPath}')
-    with open(reportPath, "w") as report:
-        report.write(file_contents)
-
+    getProject().writeReport(file_contents)
     return redirect(url_for('index'))
 
 @app.route("/generateReport", methods = ['POST'])
@@ -119,39 +111,21 @@ def generateReport():
             "message": "malformed request: file was not included with the request"
         }
 
-    proj_id = getProjIDOrNewProj()
-    if proj_id is None:
-        logger.error('Failed to create new project, uuid is None')
-        return {
-            "success": "false",
-            "message": "server error: failed to create new project to save report to"
-        }
+    project = getProject()
 
     # Generate the report using a static template markdown file
-    uuid = generate_report(
-        os.path.join(app.config["PROJ"], proj_id, 'report.md'),
-        '/r/',
-        app.config["HTML"],
-        app.config["JEKYLL"],
-        destinationDirectory=os.path.join(app.config["HTML"], session['proj_id']),
-    )
-
-    if uuid is None:
-        logger.error("Generate report failed, jekyll call failed.")
-        return {
-            "success" : "false",
-            "message": "server error: jekyll failed to generate report"
-        }
+    projManager.compileProject(project)
 
     # Save project name as metadata
+    # TODO move this to Project class
     metadata = {
         "name" : request.form.get('name'),
     }
-    json.dump(metadata, open(os.path.join(app.config["HTML"], proj_id, 'metadata.json'), 'x'))
+    json.dump(metadata, open(os.path.join(app.config["HTML"], project.uuid(), 'metadata.json'), 'x'))
 
     # Fills in the PROJ for this project with UUID
     # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
-    projPath = os.path.join(app.config["PROJ"], proj_id)
+    projPath = os.path.join(app.config["PROJ"], project.uuid())
     if not os.path.exists(projPath):
         os.mkdir(projPath)
 
@@ -160,7 +134,7 @@ def generateReport():
 
     return {
         "success" : "true",
-        "url" : proj_id
+        "url" : project.uuid()
     }
 
 @app.route("/saveCSV", methods = ['POST'])
