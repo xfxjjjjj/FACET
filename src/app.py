@@ -115,17 +115,17 @@ def generateReport():
 
     project = getProject()
 
-    # Generate the report using a static template markdown file
-    projManager.compileProject(project)
-
-    # Save project name as metadata
-    # TODO move this to Project class
-
     projName = request.form.get('name')
     if projName is not None:
         project.writeProjectName(projName)
     else:
         logger.warning("Missing project name")
+
+    # Generate the report using a static template markdown file
+    projManager.compileProject(project)
+
+    # Save project name as metadata
+    # TODO move this to Project class
 
     # Fills in the PROJ for this project with UUID
     # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
