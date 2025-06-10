@@ -158,6 +158,17 @@ def generateReport():
         "url" : project.uuid()
     }
 
+@app.route("/refreshReport")
+def refreshReport():
+    """
+    Refreshes the report after markdown may have been edited, or more data has been uploaded
+    :return:
+    """
+    project = projManager.getProject(session['proj_id'])
+    project.writeProjectName(session['proj_id'].capitalize())
+    projManager.compileProject(project)
+    return {"success" : "true"}
+
 @app.route("/saveCSV", methods = ['POST'])
 def saveCSV():
     """
@@ -249,16 +260,40 @@ def processReader(reader):
         returnList.append(row)
     return returnList
 
-# @app.route('/csvsOf/<institution_name>', method=['GET'])
-# def getCSVs(institution_name):
-#     returnList = []
-#
-#     csvStorePath = os.path.join(app.config["PROJ"], institution_name + '/csv')
-#     for file in os.listdir(csvStorePath):
-#         if file.endswith('.csv'):
-#             returnList.append(os.path.basename(file))
-#
-#     return jsonify({"data": returnList})
+@app.route('/institutionActive')
+def institutionActive():
+    return {
+        "institution_name" : session['proj_id'].capitalize(),
+    }
+
+@app.route('/csvsOf')
+def getCSVs():
+    returnList = []
+
+    csvStorePath = os.path.join(app.config["PROJ"], session['proj_id'] + '/csv')
+    for file in os.listdir(csvStorePath):
+        if file.endswith('.csv'):
+            returnList.append(os.path.basename(file))
+
+    return jsonify({"data": returnList})
+
+@app.route('/getCSV/<fileName>')
+def getCSV(fileName : str):
+    """
+    Returns /csv-storage/proj/INSTITUTION NAME/csv/NAME
+    """
+    # fileName = request.form.get('filename')
+    return send_from_directory(app.config['PROJ'], os.path.join(session['proj_id'], "csv", fileName), as_attachment=True)
+
+@app.route('/deleteCSV/<fileName>')
+def deleteCSV(fileName):
+    if os.path.exists(os.path.join(app.config['PROJ'], session['proj_id'], 'csv', fileName)):
+        os.remove(os.path.join(app.config['PROJ'], session['proj_id'], "csv", fileName))
+        return redirect(url_for('editDashboard'))
+    else:
+        return jsonify({"success" : "false"})
+
+
 
 if __name__ == "__main__":
     livereload = app.config["LIVERELOAD"]

@@ -3,21 +3,65 @@ document.getElementById("file").addEventListener("click", checkFileUploaded);
 document.getElementById("uploadCSVwithDate").addEventListener("click", uploadCSVwithDate)
 document.getElementById("finalise_report_button").addEventListener("click", submit);
 
-function appendCSVToDisplay(csvFilename) {
-    const csvTable = document.getElementById("csv-table")
-    const newRow = document.createElement('tr');
-    const csvName = document.createElement('td');
-    csvName.textContent = csvFilename
-    newRow.appendChild(csvName)
-    csvTable.appendChild(newRow)
+window.onload = function() {
+    fetchTitle()
+    fetchCSVs()
 }
 
-function regenerateCSVDisplay() {
-    csvs = [] // TODO fetch csvs
-    for(i = 0; i < csvs.length; i++) {
-        appendCSVToDisplay(csvs[i])
+async function fetchTitle() {
+    let response = await axios.get("/institutionActive")
+    document.getElementById("dashboard_editing_title").innerText += " " + response.data.institution_name
+}
+
+async function fetchCSVs() {
+    let response = await axios.get("/csvsOf")
+    let item;
+    for (item of response.data.data) {
+        createCSVRow(item)
     }
 }
+
+function createCSVRow(item) {
+    let tableElement = document.getElementById("csv_table")
+    let newTableRow = document.createElement("tr")
+    newTableRow.innerHTML = "<td id='" + item + "-title'><a class='no-underline clickableText' href=''>" + item + "</a></td>" +
+        "<td><button class='csv-remove-button clickable' id='" + item + "-remove'>Remove this data</button></td>"
+
+    tableElement.appendChild(newTableRow)
+
+    document.getElementById(item + "-remove").addEventListener("click", function(){
+        removeCSV(item)
+    })
+
+    document.getElementById(item + "-title").addEventListener("click", function(){
+        fetchCSV(item)
+    })
+}
+
+async function removeCSV(item) {
+    await axios.get("/deleteCSV/" + item)
+    location.reload()
+}
+
+async function fetchCSV(item) {
+    window.open("/getCSV/" + item)
+}
+
+// function appendCSVToDisplay(csvFilename) {
+//     const csvTable = document.getElementById("csv-table")
+//     const newRow = document.createElement('tr');
+//     const csvName = document.createElement('td');
+//     csvName.textContent = csvFilename
+//     newRow.appendChild(csvName)
+//     csvTable.appendChild(newRow)
+// }
+//
+// function regenerateCSVDisplay() {
+//     csvs = [] // TODO fetch csvs
+//     for(i = 0; i < csvs.length; i++) {
+//         appendCSVToDisplay(csvs[i])
+//     }
+// }
 
 async function uploadCSVwithDate() {
 
@@ -38,10 +82,8 @@ async function uploadCSVwithDate() {
     toServer.append("file", csv)
     toServer.append("date", date)
     let response = await axios.post("/saveCSV", toServer)
-
-    regenerateCSVDisplay()
-
     console.log(response.data)
+    location.reload()
 }
 
 function checkFileUploaded() {
@@ -54,22 +96,7 @@ function checkFileUploaded() {
 }
 
 async function submit() {
-
-    // Loading animation
-    let loadingElems = document.getElementsByClassName("working-on-report");
-    for (var i = 0; i < loadingElems.length; i++) {
-        loadingElems[i].style = "display: block;"
-    }
-
-    const title = document.getElementById("title_of_report").value;
-
-    if (title === "") {
-        window.alert("Please provide the title of the report")
-        return
-    }
-    let toServer = new FormData();
-    toServer.append("name", title);
-
-    let response1 = await axios.post('/generateReport', toServer);
-    console.log(response1.data)
+    let response = await axios.get("/refreshReport")
+    console.log(response.data)
+    location.reload()
 }
