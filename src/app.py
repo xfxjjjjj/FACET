@@ -172,6 +172,10 @@ def createNewDashboard():
     :return: Nothing
     """
 
+    institutionName = request.form.get('institution')
+    password = request.form.get('password')
+    projManager.createNewProject(password)
+    
 
 @app.route('/data/<institution_name>')
 def getData(institution_name):

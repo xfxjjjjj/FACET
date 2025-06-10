@@ -7,9 +7,16 @@ window.onload = do {
 
 async function sendForm() {
     // Sends institution name and password to backend
-    let toData = new FormData()
-    toData.append("institution", document.getElementById("institution_signup_entry"))
-    toData.append("password", document.getElementById("password_signup_entry"))
+
+    let institutionName = document.getElementById("institution_signup_entry")
+    let institutionPassword = document.getElementById("password_signup_entry")
+
+    let toServer = new FormData()
+    toServer.append("institution", institutionName)
+    toServer.append("password", institutionPassword)
+    let response = await axios.post("/createNewDashboard", toServer)
+
+    console.log(response.data)
 }
 
 function checkRequiredTextInput(id) {
