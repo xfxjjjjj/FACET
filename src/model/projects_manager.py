@@ -52,7 +52,10 @@ class Project:
             reportMd.write(contents)
 
     def writeProjectName(self, projectName):
-        raise NotImplementedError()
+        with open(os.path.join(self.dir, "metadata.json"), mode = 'r+') as file:
+            metadata = json.load(file)
+            metadata["name"] = projectName
+            json.dump(metadata, file)
 
     def compileTo(self, jekyllPath, destinationPath, baseurl) -> bool:
         # TODO check that project name is in metadata
@@ -65,6 +68,17 @@ class Project:
             report_dir = destinationPath,
             jekyll_path = jekyllPath,
         )
+
+        # Copy project name
+        with open(os.path.join(self.dir, "metadata.json"), 'r') as file:
+            metadataPrivate : dict = json.load(file)
+
+        metadataPublic = {}
+        metadataPublic["name"] = metadataPrivate["name"]
+
+        with open(os.path.join(destinationPath, "metadata.json"), 'x') as file:
+            json.dump(metadataPublic, file)
+
         return True
 
 

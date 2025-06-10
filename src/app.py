@@ -120,10 +120,12 @@ def generateReport():
 
     # Save project name as metadata
     # TODO move this to Project class
-    metadata = {
-        "name" : request.form.get('name'),
-    }
-    json.dump(metadata, open(os.path.join(app.config["HTML"], project.uuid(), 'metadata.json'), 'x'))
+
+    projName = request.form.get('name')
+    if projName is not None:
+        project.writeProjectName(projName)
+    else:
+        logger.warning("Missing project name")
 
     # Fills in the PROJ for this project with UUID
     # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
@@ -184,6 +186,11 @@ def processReader(reader):
     return returnList
 
 if __name__ == "__main__":
+    # Testing section
+    impProject = projManager.getProject("imperial")
+    impProject.writeProjectName("imperial2")
+    projManager.compileProject(impProject)
+
     livereload = app.config["LIVERELOAD"]
     if livereload == True:
         logger.info("Starting server with livereloading...")
