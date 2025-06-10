@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import shutil
+from shutil import copyfile
 
 from .jekyll_helpers import generate_report, mkdtemp_alnum
 from .proj_utils import mkUUIDFolder
@@ -155,7 +156,7 @@ class ProjectsManager:
         logger.info(f'Creating new project at {uuidPath}')
 
         # Copy the default template into the PROJ/UUID folder
-        shutil.copytree(self.__defaultProjPath(), uuidPath, dirs_exist_ok=True)
+        shutil.copytree(self.__defaultProjPath(),uuidPath, copy_function=copyfile, dirs_exist_ok=True)
 
         # Finds UUID
         uuid = path.basename(uuidPath)
