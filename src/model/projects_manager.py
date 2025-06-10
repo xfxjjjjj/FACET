@@ -52,9 +52,13 @@ class Project:
             reportMd.write(contents)
 
     def writeProjectName(self, projectName):
-        with open(os.path.join(self.dir, "metadata.json"), mode = 'r+') as file:
+        # Reads existing project metadata and rename the name
+        with open(os.path.join(self.dir, "metadata.json"), mode = 'r') as file:
             metadata = json.load(file)
             metadata["name"] = projectName
+
+        # Dump the new name into project metadata file
+        with open(os.path.join(self.dir, "metadata.json"), mode='w') as file:
             json.dump(metadata, file)
 
     def compileTo(self, jekyllPath, destinationPath, baseurl) -> bool:
@@ -73,6 +77,7 @@ class Project:
         with open(os.path.join(self.dir, "metadata.json"), 'r') as file:
             metadataPrivate : dict = json.load(file)
 
+        # Copy project metadata into report metadata json file, omitting the password
         metadataPublic = {}
         metadataPublic["name"] = metadataPrivate["name"]
 

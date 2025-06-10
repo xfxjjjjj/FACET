@@ -186,11 +186,6 @@ def processReader(reader):
     return returnList
 
 if __name__ == "__main__":
-    # Testing section
-    impProject = projManager.getProject("imperial")
-    impProject.writeProjectName("imperial2")
-    projManager.compileProject(impProject)
-
     livereload = app.config["LIVERELOAD"]
     if livereload == True:
         logger.info("Starting server with livereloading...")
