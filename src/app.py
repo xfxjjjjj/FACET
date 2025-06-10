@@ -9,7 +9,8 @@ from flask import Flask, request, render_template, send_from_directory, abort, s
 from pathlib import Path
 from werkzeug.utils import secure_filename
 
-from python.jekyll_helpers import generate_report, mkdtemp_alnum
+from model import ProjectsManager, Project
+from model.jekyll_helpers import generate_report, mkdtemp_alnum
 
 app = Flask(__name__)
 
@@ -28,59 +29,42 @@ app.config.from_envvar("APPLICATION_SETTINGS", silent=True)
 # Derived settings from either the default configuration or local configuration
 app.config["PROJ"] = app.config["VOLUME"] + '/proj'
 app.config["HTML"] = app.config["VOLUME"] + '/html'
+app.config["DEFAULT_PROJECT"] = app.config["PROJ"] + '/default-project'
 app.config["TEMPLATES"] = app.config["VOLUME"] + '/templates'
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.DEBUG)
 
-# app.logger.info(f'VOLUME at "{app.config["VOLUME"]}"')
-# app.logger.info(f'JEKYLL at "{app.config["JEKYLL"]}"')
-app.logger.info(f'LIVERELOAD is {app.config["LIVERELOAD"]}')
+# Create the class to handle the data for the site
+projManager = ProjectsManager(projpath=app.config["PROJ"], htmlpath=app.config["HTML"], jekyllpath=app.config["JEKYLL"])
 
 # == == == == == == == == == == == == == == == == == == == ==
 # Page and URL routing
-
-def createNewProj():
-    path = mkdtemp_alnum(app.config["PROJ"])
-    if path is None:
-        logger.info("Unable to create new project")
-        return None
-    logger.info(f'Creating new project at {path}')
-    # Copy the default template into the PROJ/UUID folder
-    markdownPath = os.path.join(app.config["TEMPLATES"], 'report.md')
-    jekyllMarkdownPath = os.path.join(path, "report.md")
-    logger.debug(f'copying "{markdownPath} to "{jekyllMarkdownPath}"')
-    shutil.copyfile(markdownPath, jekyllMarkdownPath)
-    return os.path.basename(path)
 @app.route("/")
 def index():
     if 'proj_id' not in session:
-        uuid = createNewProj()
+        uuid = projManager.createNewProject().uuid()
         if uuid is None:
             logger.error('Failed to create new project, uuid is None')
             abort(502)
         session['proj_id'] = uuid
     return render_template('index.html')
 
-def getContents():
-    with open(os.path.join(app.config["TEMPLATES"], "report.md"), "r") as reportMd:
-        return reportMd.read()
-
-def getProjIDOrNewProj():
+def getProject() -> Project:
     projId = session['proj_id']
-    if projId is None:
-        projId = createNewProj()
-    if projId is None:
-        logger.error("Failed to create new project.")
-    return projId
+    if not projId is None:
+        return projManager.getProject(projId)
+    else:
+        project = projManager.createNewProject()
+        session['proj_id'] = project.uuid()
+        return project
 
 @app.route("/customiseReport")
 def customiseReport():
-    projId = getProjIDOrNewProj()
-    if projId is None:
-        return abort(502) # TODO better error
-    with open(os.path.join(app.config["PROJ"], projId, "report.md"), "r") as reportMd:
-        return render_template('customiseReport.html', reportContents=reportMd.read())
+    return render_template(
+        'customiseReport.html',
+        reportContents=getProject().getReportContents()
+    )
 
 @app.route("/icons/<path:name>")
 def deliverIcons(name):
@@ -103,23 +87,15 @@ def getReport(uuid_resource_path, file='report.html'):
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
 
-@app.route("/saveReport", methods = ['POST'])
+@app.route("/saveMarkdownReport", methods = ['POST'])
 def saveReport():
     file_contents = request.form.get('markdown')
     if file_contents is None:
         logger.debug('Malformed post request for /saveReport, markdown text not in request.')
         return abort(404)
-
-    proj_id = getProjIDOrNewProj()
-    if proj_id is None:
-        logger.error('Project id not set, could not save customized report.')
-        return abort(502)
-
-    reportPath = os.path.join(app.config["PROJ"], proj_id, "report.md")
-    logger.info(f'Correct post request, saving to {reportPath}')
-    with open(reportPath, "w") as report:
-        report.write(file_contents)
-
+    project = getProject()
+    project.writeReport(file_contents)
+    projManager.compileProject(project)
     return redirect(url_for('index'))
 
 @app.route("/generateReport", methods = ['POST'])
@@ -137,39 +113,23 @@ def generateReport():
             "message": "malformed request: file was not included with the request"
         }
 
-    proj_id = getProjIDOrNewProj()
-    if proj_id is None:
-        logger.error('Failed to create new project, uuid is None')
-        return {
-            "success": "false",
-            "message": "server error: failed to create new project to save report to"
-        }
+    project = getProject()
 
     # Generate the report using a static template markdown file
-    uuid = generate_report(
-        os.path.join(app.config["PROJ"], proj_id, 'report.md'),
-        '/r/',
-        app.config["HTML"],
-        app.config["JEKYLL"],
-        destinationDirectory=os.path.join(app.config["HTML"], session['proj_id']),
-    )
-
-    if uuid is None:
-        logger.error("Generate report failed, jekyll call failed.")
-        return {
-            "success" : "false",
-            "message": "server error: jekyll failed to generate report"
-        }
+    projManager.compileProject(project)
 
     # Save project name as metadata
-    metadata = {
-        "name" : request.form.get('name'),
-    }
-    json.dump(metadata, open(os.path.join(app.config["HTML"], proj_id, 'metadata.json'), 'x'))
+    # TODO move this to Project class
+
+    projName = request.form.get('name')
+    if projName is not None:
+        project.writeProjectName(projName)
+    else:
+        logger.warning("Missing project name")
 
     # Fills in the PROJ for this project with UUID
     # Save CSV with UUID, so it can be uniquely identified and data can be extracted later when the report is viewed
-    projPath = os.path.join(app.config["PROJ"], proj_id)
+    projPath = os.path.join(app.config["PROJ"], project.uuid())
     if not os.path.exists(projPath):
         os.mkdir(projPath)
 
@@ -178,7 +138,7 @@ def generateReport():
 
     return {
         "success" : "true",
-        "url" : proj_id
+        "url" : project.uuid()
     }
 
 @app.route("/saveCSV", methods = ['POST'])
@@ -223,58 +183,7 @@ def processReader(reader):
     returnList = []
     for row in reader:
         returnList.append(row)
-
     return returnList
-
-@app.route('/getMarkdownReport/<path:uuid>')
-def getMarkdownOfReport(uuid):
-    """
-    Assuming that the UUID has an associated markdown, returns the contents of the markdown file as plain text to be edited clientside
-    """
-    with open(os.path.join(app.config["PROJ"], secure_filename(uuid) + '/report.md'), 'r') as file:
-        file_content = file.read()
-    return {
-        "markdown" : file_content
-    }
-
-@app.route("/saveMarkdownReport")
-def saveMarkdownOfReport(uuid):
-    """
-    Assuming that the UUID has a corresponding folder in proj, saves the plain text provided in the JSON post to that file
-    """
-
-    # Definitions
-    reportMarkdownLocation = os.path.join(app.config["PROJ"], secure_filename(uuid), 'report.md')
-
-    compiledReportFolder = os.path.join(app.config["PROJ"], secure_filename(uuid))
-    metadataLocation = compiledReportFolder + "/metadata.json"
-
-    # Save Markdown
-    newMarkdownContent = request.form.get("markdown")
-    with open(reportMarkdownLocation, 'w') as file:
-        file.write(newMarkdownContent)
-
-    # Delete the final report html from /csv-storage/html/<UUID>
-    # Saving metadata
-    with open(metadataLocation, 'r') as file:
-        metadata = json.load(file)
-
-    # Call Jekyll to build using report.md from /csv-storage/proj/<UUID>/report.md
-    returnedUUID = generate_report(
-        markdown_file = reportMarkdownLocation,
-        baseurl = '/r/',
-        report_folder = app.config["HTML"],
-        jekyll_path = app.config["JEKYLL"],
-        destinationDirectory = compiledReportFolder,
-    )
-
-    if returnedUUID != uuid:
-        logger.error("Saved report is not where it should be!")
-        return {
-            "success" : "false"
-        }
-
-    return {"success" : "true"}
 
 if __name__ == "__main__":
     livereload = app.config["LIVERELOAD"]

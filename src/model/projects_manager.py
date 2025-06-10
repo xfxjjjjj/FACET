@@ -1,0 +1,187 @@
+import json
+import logging
+import os
+import shutil
+
+from .jekyll_helpers import generate_report, mkdtemp_alnum
+from .proj_utils import mkUUIDFolder
+from os import path, PathLike
+from os.path import exists, join
+
+logger = logging.getLogger(__name__)
+
+class Project:
+    def __init__(self, dir: PathLike):
+        self.dir = dir
+
+    def __reportPath(self):
+        return join(self.dir, 'report.md')
+
+    def uuid(self):
+        return path.basename(self.dir)
+
+    def isValidProject(self) -> bool:
+        if not path.exists(self.dir):
+            logger.debug(f"Project directory does not exist: {self.dir}")
+            return False
+        if not path.exists(self.__reportPath()):
+            logger.debug(f"Project report file does not exist: {self.__reportPath()}")
+            return False
+        # TODO something to check csv and metadata exists after we finalise new format
+        return True
+
+    def __copy_func(self, src, dst):
+        if not os.path.exists(dst):
+            shutil.copy2(src, dst)
+
+    def repairWith(self, validProjPath):
+        """
+        Assuming that this project is broken (but not guaranteed to be completely broken), it
+        fixes it by copying the missing components from /app/csv-storage/proj/default-project
+        :param validProjPath: Default project folder path
+        :return: None
+        """
+        shutil.copytree(src = validProjPath, dst = self.dir, dirs_exist_ok=True, copy_function = self.__copy_func)
+
+    def getReportContents(self) -> str:
+        with open(self.__reportPath(), "r") as reportMd:
+            return reportMd.read()
+
+    def writeReport(self, contents) -> None:
+        with open(self.__reportPath(), "w") as reportMd:
+            reportMd.write(contents)
+
+    def writeProjectName(self, projectName):
+        # Reads existing project metadata and rename the name
+        with open(os.path.join(self.dir, "metadata.json"), mode = 'r') as file:
+            metadata = json.load(file)
+            metadata["name"] = projectName
+
+        # Dump the new name into project metadata file
+        with open(os.path.join(self.dir, "metadata.json"), mode='w') as file:
+            json.dump(metadata, file)
+
+    def compileTo(self, jekyllPath, destinationPath, baseurl) -> bool:
+        # TODO check that project name is in metadata
+        # Check that csv data exists, etc.
+        if not os.path.exists(destinationPath):
+            os.mkdir(destinationPath)
+        generate_report(
+            markdown_file = self.__reportPath(),
+            baseurl = baseurl,
+            report_dir = destinationPath,
+            jekyll_path = jekyllPath,
+        )
+
+        # Copy project name
+        with open(os.path.join(self.dir, "metadata.json"), 'r') as file:
+            metadataPrivate : dict = json.load(file)
+
+        # Copy project metadata into report metadata json file, omitting the password
+        metadataPublic = {}
+        metadataPublic["name"] = metadataPrivate["name"]
+
+        with open(os.path.join(destinationPath, "metadata.json"), 'x') as file:
+            json.dump(metadataPublic, file)
+
+        return True
+
+
+class ProjectsManager:
+    def __init__(self, projpath, htmlpath, jekyllpath):
+        self.projpath = projpath
+        self.htmlpath = htmlpath
+        self.jekyllpath = jekyllpath
+        if not self.checkValidDatapath():
+            raise Exception('Datapath is not valid')
+        if not self.checkValidHtmlpath():
+            raise Exception('Htmlpath is not valid')
+        if not self.checkValidJekyllpath():
+            raise Exception('Jekyll path is not valid')
+
+    def __htmlPath(self):
+        """
+        Returns the HTML path, i.e.,
+        /csv-storage/html/imperial
+        """
+        return self.htmlpath
+
+    def __projFolder(self):
+        return self.projpath
+
+    def __projPath(self, uuid):
+        return path.join(self.projpath, uuid)
+
+    def __defaultProjPath(self):
+        return join(self.__projFolder(), 'default-project')
+
+    def __jekyllPath(self):
+        return self.jekyllpath
+
+    # Checks that the datapath provided to this class
+    def checkValidDatapath(self):
+        if not exists(self.__projFolder()):
+            logger.error('projpath folder does not exist')
+            return False
+        if not exists(self.__defaultProjPath()):
+            logger.error('projpath/default-project does not exist')
+            return False
+        if not Project(self.__defaultProjPath()).isValidProject():
+            logger.error('projpath/default-project is not valid project')
+            logger.info(f'Turn logger level to debug to print reason for invalid project')
+            return False
+        return True
+
+    def checkValidHtmlpath(self):
+        if not exists(self.htmlpath):
+            logger.error('htmlpath folder does not exist')
+            return False
+        return True
+
+    def checkValidJekyllpath(self):
+        if not exists(self.jekyllpath):
+            logger.error('jekyllpath does not exist')
+            return False
+        if not exists(join(self.jekyllpath, '_config.yml')):
+            logger.error('jekyll/_config.yml does not exist')
+            return False
+        return True
+
+    def createNewProject(self, accessHash = '') -> Project:
+        uuidPath = mkUUIDFolder(self.__projFolder(), prefix='', suffix='', length=8, maxAttempts=20)
+        if uuidPath is None:
+            logger.error('Failed to create new project folder')
+            return None
+        logger.info(f'Creating new project at {uuidPath}')
+
+        # Copy the default template into the PROJ/UUID folder
+        shutil.copytree(self.__defaultProjPath(), uuidPath, dirs_exist_ok=True)
+
+        # Finds UUID
+        uuid = path.basename(uuidPath)
+
+        # Create access metadata
+        metadata = {
+            'accessHash': accessHash,
+        }
+        with open(os.path.join(self.__projPath(uuid), "metadata.json"), mode = 'x') as metadataFile:
+            json.dump(metadata, metadataFile)
+
+        return Project(self.__projPath(uuid))
+
+    def getProject(self, uuid):
+        project = Project(self.__projPath(uuid))
+        if not project.isValidProject():
+            logger.info(f'Project {uuid} is not valid, repairing with {self.__defaultProjPath()}')
+            project.repairWith(self.__defaultProjPath())
+        return project
+
+    def compileProject(self, project : Project):
+        project.compileTo(
+            jekyllPath = self.__jekyllPath(),
+            destinationPath = path.join(self.__htmlPath(), project.uuid()),
+            baseurl = '/r/' + project.uuid(),
+        )
+
+    def deleteProject(self, uuid):
+        raise NotImplementedError()
