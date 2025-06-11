@@ -21,6 +21,7 @@ const PULSES = 'Other Pulses'
 const MAIZE = 'Maize';
 const WHEAT = 'Wheat & Rye';
 const BERRIES = 'Berries & Grapes';
+const BARLEY = 'Barley';
 const OFRUIT = 'Other Fruit';
 const SOYMILK = 'Soy milk';
 const PEAS = 'Peas';
@@ -166,7 +167,7 @@ function drawEmissionsDoughnut(canvas, data) {
                     return {
                         label: item.Name,
                         data: [item['Emissions (kgCO2e)']],
-                        backgroundColor: colors[item.Name],
+                        backgroundColor: getColorFor(item.Name),
                     };
                 }).sort((a, b) => a.data[0] - b.data[0]),
         // {
@@ -222,6 +223,11 @@ function drawEmissionsDoughnut(canvas, data) {
     );
 }
 
+function getColorFor(name) {
+    let color = colors[name];
+    return color === undefined ? "#FFFFFF" : color;
+}
+
 function drawRadarLancet(canvas, lancetComparedData) {
 
     const data = lancetComparedData;
@@ -233,7 +239,7 @@ function drawRadarLancet(canvas, lancetComparedData) {
             datasets: [{
                 label: '% of EAT-Lancet recommendation',
                 data: data.map(item => item.value),
-                backgroundColor: data.map(item => hexToRgba(colors[item.name], 0.8)),
+                backgroundColor: data.map(item => hexToRgba(getColorFor(item.name), 0.8)),
             }]
         },
         options: {
@@ -280,16 +286,14 @@ function drawRadarLancet(canvas, lancetComparedData) {
 function drawEmissionsOverTime(canvas, data) {
 
     const foodNames = Object.keys(colors);
-    console.log(foodNames)
 
     const datasets = foodNames.map(foodName => ({
         label: foodName,
         data: data.map(timeObj => {
             const foundEntry = timeObj.data.find(entry => entry.Name == foodName);
-            console.log(foundEntry);
             return foundEntry === undefined ? null : foundEntry['Emissions (kgCO2e)'];
         }),
-        backgroundColor: colors[foodName],
+        backgroundColor: getColorFor(foodName),
         fill: true,
     })).reverse();
 
@@ -504,7 +508,7 @@ function drawNumberOfAnimals(canvas, data) {
 }
 
 // Helper to calculate the grade
-function calculateGrade() {
+function calculateGrade(lancetPercentages) {
     // Threshholds of which food are within 50% of the EAT-Lancet recommendations
     // Grades: 0+ : F, 1+ : E, 3+ : D, 5+ : C, 7+ : B, 9+ : A (and none more than 200%)
 
@@ -531,8 +535,10 @@ function calculateGrade() {
 
 }
 
-function food(name, data) {
-    return data.find(obj => obj.Name == name)
+function foodMass(name, data) {
+    let f = data.find(obj => obj.Name == name);
+    console.log(f);
+    return f === undefined ? 0 : parseInt(f["Mass (kg)"]);
 }
 
 (async function () {
@@ -549,21 +555,22 @@ function food(name, data) {
 
     // Data is array
     let data = response.data.data.sort((a, b) => a.date < b.date ? 1 : -1);
+    let latest = data[0].data;
 
     // Calculate lancet percentages
-    const totalMass = data[0].data.reduce((acc, m) => acc + m["Mass (kg)"]);
+    const totalMass = latest.reduce((acc, m) => acc + parseInt(m["Mass (kg)"]), 0);
     const comparisonAmounts = {
-        'Red meat': (6000 + 3825 + 18991) / totalMass,
-        'Starchy vegetables': (96231) / totalMass,
-        'Eggs': (9896) / totalMass,
-        'Poultry': (42876) / totalMass,
-        'Dairy foods': (979 + 125223) / totalMass,
-        'Fish': (9570) / totalMass,
-        'Vegetables': (17543 + 21427 + 8346 + 10470 + 13954) / totalMass,
-        'Fruit': (1668 + 48383 + 9257 + 2504 + 2373) / totalMass,
-        'Legumes': (13446 + 453 + 132 + 9729) / totalMass,
-        'Whole grains': (9160 + 664 + 5825 + 9165 + 18) / totalMass,
-        'Nuts': (1246) / totalMass,
+        'Red meat': (foodMass(BEEF, latest) + foodMass(LAMB, latest) + foodMass(PIG, latest)) / totalMass,
+        'Starchy vegetables': foodMass(POTATOES, latest) / totalMass,
+        'Eggs': foodMass(EGGS, latest) / totalMass,
+        'Poultry': foodMass(POULTRY, latest) / totalMass,
+        'Dairy foods': (foodMass(CHEESE, latest) + foodMass(MILK, latest)) / totalMass,
+        'Fish': foodMass(FISH, latest) / totalMass,
+        'Vegetables': (foodMass(TOMATOES, latest) + foodMass(OVEGETABLES, latest) + foodMass(BRASSICAS, latest) + foodMass(ONIONS, latest) + foodMass(ROOTVEG, latest)) / totalMass,
+        'Fruit': (foodMass(BERRIES, latest) + foodMass(OFRUIT, latest) + foodMass(BANANAS, latest) + foodMass(APPLES, latest) + foodMass(CITRUS, latest)) / totalMass,
+        'Legumes': (foodMass(PULSES, latest) + foodMass(TOFU, latest) + foodMass(SOYMILK, latest) + foodMass(PEAS, latest)) / totalMass,
+        'Whole grains': (foodMass(RICE, latest) + foodMass(OAT, latest) + foodMass(MAIZE, latest) + foodMass(WHEAT, latest) + foodMass(BARLEY, latest)) / totalMass,
+        'Nuts': foodMass(NUTS, latest) / totalMass,
     };
 
     const lancetPercentages = Object.entries(comparisonAmounts).map(([k, v]) => {
@@ -580,7 +587,7 @@ function food(name, data) {
     }
     for (e of document.getElementsByClassName("radarLancet")) {
         console.log(e);
-        drawRadarLancet(e, data[0].data);
+        drawRadarLancet(e, lancetPercentages);
     }
     for (e of document.getElementsByClassName("emissionsOverTime")) {
         console.log(e);
@@ -597,7 +604,7 @@ function food(name, data) {
 
     // Assemble scorecard
     // Hardcoded for now
-    let grade = calculateGrade();
+    let grade = calculateGrade(lancetPercentages);
     for (e of document.getElementsByClassName("score-container")) {
         e.innerHTML = ` \
         <h3 id="grade">${grade.grade}</h3> \
