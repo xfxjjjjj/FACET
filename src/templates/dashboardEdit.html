@@ -43,7 +43,22 @@
             <br />
 
             <h1 id="dashboard_editing_title">Dashboard Editing for </h1>
+            
             <h2>Update Dashboard</h2>
+
+            <p>
+                <!-- If you used our example spreadsheet, the Format For Upload sheet should already
+                be formatted and populated for our tool. Otherwise, you need to format your data like
+                this picture: -->
+                To use our tool, you need to format your data like this picture:
+            </p>
+
+            <img src="{{url_for('static', filename='input_data_template.png')}}"/>
+
+            <p>
+                You can <a href="{{url_for('static', filename='template_for_input_data.csv')}}" target="_blank">download this example here</a>. 
+                You can export these final numbers as a csv from your sheet and upload it here:
+            </p>
 
             <div class="dashboard_edit_section">
                 <div id="upload_data_div">
