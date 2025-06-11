@@ -43,12 +43,6 @@ projManager = ProjectsManager(
 # Page and URL routing
 @app.route("/")
 def index():
-    if 'proj_id' not in session:
-        return redirect(url_for('login'))
-    return render_template('index.html')
-
-@app.route("/newIndex")
-def new_Index():
     return render_template('new_index.html')
 
 @app.route("/login.html")
