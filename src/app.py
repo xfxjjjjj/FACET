@@ -91,7 +91,10 @@ def editDashboard():
     if session.get('proj_id') is None:
         return redirect(url_for('login'))
 
-    return render_template('dashboardEdit.html')
+    return render_template(
+        'dashboardEdit.html',
+        reportLink='/r/' + session['proj_id']
+   )
 
 @app.route('/login')
 def loginPage():
