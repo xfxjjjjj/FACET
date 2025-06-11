@@ -184,9 +184,6 @@ def saveCSV():
     :return: Nothing
     """
     csvFile = request.files.get('file')
-    pattern = r'^\d{4}-\d{2}$'
-    if csvFile.filename is None or not bool(re.match(pattern, csvFile.filename)):
-        return {"success" : "false", "reason" : 'csv filename is malformed'}
 
     csvFile.save(os.path.join(app.config["PROJ"], session['proj_id'], 'csv', request.form.get("date") + ".csv"))
 
@@ -300,6 +297,14 @@ def deleteCSV(fileName):
         return jsonify({"success" : "false"})
 
 
+@app.route('/findInstitution/<institutionName>')
+def findInstitution(institutionName):
+    if (projManager.checkValidProject(institutionName)):
+        return {
+            "success" : True
+        }
+    else:
+        return jsonify({"success" : False})
 
 if __name__ == "__main__":
     livereload = app.config["LIVERELOAD"]

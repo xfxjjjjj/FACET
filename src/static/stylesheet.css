@@ -21,6 +21,10 @@ h1, h2, h3, h4, h5 {
     color: #0B5351;
 }
 
+button {
+
+}
+
 img {
     width: 100%;
 }
@@ -185,6 +189,11 @@ img {
     background-color: var(--lightgreen);
 }
 
+.dashboard_edit_button {
+    width:40%;
+    border-radius:5px;
+}
+
 .clickableText {
     color:black;
 }
@@ -198,16 +207,13 @@ img {
     text-decoration: none;
 }
 
-#url_popup_window {
-    display:none;
+.required-input {
+    border:2px solid var(--red);
 }
 
-#url_show_div {
-    display:none;
-}
-
-#info_text_window {
-    display: none;
+.required_input:hover {
+    border:2px solid blue;
+    cursor: pointer;
 }
 
 /* Report customisation page */

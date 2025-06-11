@@ -25,10 +25,16 @@
 
         .csv-remove-button {
             margin-left:10px;
+            border-radius:5px;
         }
 
         th, td {
             padding: 5px 15px;
+        }
+
+        #dateForData {
+            padding:5px 5px;
+            font-size:1em;
         }
     </style>
 	
@@ -83,34 +89,38 @@
 
                 <div id="" class="dashboard_edit_section">
                     <label for="dateForData">Date of Data <br></label>
-                    <input type="text" placeholder="yyyy-mm" pattern="\d{4}-\d{2}" required id="dateForData" name="dateForData" title="YYYY-MM">
+                    <input type="text" placeholder="yyyy-mm" pattern="\d{4}-\d{2}" required id="dateForData" name="dateForData" title="YYYY-MM" class="required-input">
                 </div>
 
-                <button id="uploadCSVwithDate">Submit</button>
+                <button id="uploadCSVwithDate" class="clickable dashboard_edit_button">Submit</button>
             </div>
 
 
             <h2>
-                Edit Markdown of Page
+                Dashboard Text Management
             </h2>
 
             <div class="dashboard_edit_section">
                 <a href="{{ url_for('customiseReport') }}">
-                <button id="customiseReportButton" class="clickable">
+                <button id="customiseReportButton" class="clickable dashboard_edit_button">
                     Edit Markdown
                 </button>
                 </a>
 
                 <br />
                 <br />
-                <button id="finalise_report_button" class="clickable">Publish / Update Report</button>
-            </div>
 
-            <a href="{{ reportLink }}">
-                <button class="clickable">
-                    Go to dashboard
-                </button>
-            </a>
+                <button id="finalise_report_button" class="clickable dashboard_edit_button">Publish / Update Report</button>
+
+                <br />
+                <br />
+
+                <a href="{{ reportLink }}">
+                    <button class="clickable dashboard_edit_button">
+                        Go to dashboard
+                    </button>
+                </a>
+            </div>
 
             <div class="dashboard_edit_section">
                 <h2> Manage Previous Data </h2>

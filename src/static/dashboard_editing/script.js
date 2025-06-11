@@ -5,7 +5,14 @@ document.getElementById("uploadCSVwithDate").addEventListener("click", uploadCSV
 
 document.getElementById("finalise_report_button").addEventListener("click", submit)
 
-document.getElementById("goto_dashboard").addEventListener("click", goToDashboard)
+document.getElementById("dateForData").addEventListener("click", checkDateFormat)
+document.getElementById("dateForData").addEventListener("change", checkDateFormat)
+document.getElementById("dateForData").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault()
+        checkDateFormat()
+    }
+})
 
 window.onload = function() {
     fetchTitle()
@@ -52,29 +59,14 @@ async function fetchCSV(item) {
     window.open("/getCSV/" + item)
 }
 
-// function appendCSVToDisplay(csvFilename) {
-//     const csvTable = document.getElementById("csv-table")
-//     const newRow = document.createElement('tr');
-//     const csvName = document.createElement('td');
-//     csvName.textContent = csvFilename
-//     newRow.appendChild(csvName)
-//     csvTable.appendChild(newRow)
-// }
-//
-// function regenerateCSVDisplay() {
-//     csvs = [] // TODO fetch csvs
-//     for(i = 0; i < csvs.length; i++) {
-//         appendCSVToDisplay(csvs[i])
-//     }
-// }
-
 async function uploadCSVwithDate() {
 
     const csv = document.getElementById("file").files[0];
     const date = document.getElementById("dateForData").value;
 
-    if (date === "") {
-        window.alert("Please provide the title of the report")
+    if (!checkDateFormat()) {
+        window.alert("Please provide a valid date for the data")
+        document.getElementById("dateForData").value = ""
         return
     }
 
@@ -98,6 +90,23 @@ function checkFileUploaded() {
         console.log("File uploaded")
         document.getElementById("upload_button").style.borderColor = "var(--green)"
     }
+}
+
+function checkDateFormat() {
+    let date = document.getElementById("dateForData").value
+    const pattern = /\d{4}-\d{2}/
+    if (pattern.test(date)) {
+        let month = parseInt(date.split("-")[1])
+        if (month >= 0 && month <= 12) {
+            document.getElementById("dateForData").style.borderColor = "green"
+            return true
+        }
+    }
+
+    // Otherwise, keep the red border
+    document.getElementById("dateForData").style.borderColor = "red"
+    return false
+
 }
 
 async function submit() {
