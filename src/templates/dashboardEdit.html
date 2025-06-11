@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		
+        <!-- Google fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+		<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+	</head>
+
+    <style>
+        .dashboard_edit_section {
+            display:inline-block;
+            width:100%;
+            margin: 20px 0;
+        }
+
+        .csv-remove-button {
+            margin-left:10px;
+        }
+
+        th, td {
+            padding: 5px 15px;
+        }
+    </style>
+	
+	<body>
+		<!-- <div id="navbar">
+			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
+		</div> -->
+
+        <div id="main_window">
+
+            <br />
+            <br />
+
+            <h1 id="dashboard_editing_title">Dashboard Editing for </h1>
+            <h2>Update Dashboard</h2>
+
+            <div class="dashboard_edit_section">
+                <div id="upload_data_div">
+                    <label for="file" style="
+                        display:inline-block;
+                    ">
+                        <div id ="upload_button" style="
+                            background-color: lightgray;
+                            padding: 0 2vw;
+                            border-radius:1.5vh;
+                            border: 2px solid var(--red);
+                        ">
+                            <img src="{{url_for('static', filename='icons/upload.png')}}" id="upload_icon">
+                            <p style="display:inline-block; padding-left:1.3vw;">Upload Data</p>
+                        </div>
+                    </label>
+                    <input type="file" id="file" name="avatar" accept=".csv" style="display:none">
+                </div>
+
+                <div id="" class="dashboard_edit_section">
+                    <label for="dateForData">Date of Data <br></label>
+                    <input type="text" placeholder="yyyy-mm" pattern="\d{4}-\d{2}" required id="dateForData" name="dateForData" title="YYYY-MM">
+                </div>
+
+                <button id="uploadCSVwithDate">Submit</button>
+            </div>
+
+
+            <h2>
+                Edit Markdown of Page
+            </h2>
+
+            <div class="dashboard_edit_section">
+                <a href="{{ url_for('customiseReport') }}">
+                <button id="customiseReportButton" class="clickable">
+                    Edit Markdown
+                </button>
+                </a>
+
+                <br />
+                <br />
+                <button id="finalise_report_button" class="clickable">Publish / Update Report</button>
+            </div>
+
+            <div class="dashboard_edit_section">
+                <h2> Manage Previous Data </h2>
+                <table id="csv_table">
+                    <tr>
+                        <th>Date of Data</th>
+                        <th>Action</th>
+                    </tr>
+                </table>
+            </div>
+        </div>
+	</body>
+	
+	<script src="{{url_for('static', filename='dashboard_editing/script.js')}}"></script>
+</html>

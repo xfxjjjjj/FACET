@@ -65,7 +65,7 @@ Returns nothing.
 
 Saves the CSV with the institution name stored in the session's cookie, the name set as the time 
 
-### /signUp
+### /createNewDashboard
 Expect: 
 ```@json
 {
