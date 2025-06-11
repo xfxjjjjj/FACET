@@ -1,6 +1,7 @@
 import csv
 import logging
 import os
+import re
 
 from flask import Flask, request, render_template, send_from_directory, abort, session, redirect, \
     url_for, jsonify
@@ -45,6 +46,10 @@ def index():
     if 'proj_id' not in session:
         return redirect(url_for('login'))
     return render_template('index.html')
+
+@app.route("/newIndex")
+def new_Index():
+    return render_template('new_index.html')
 
 @app.route("/login.html")
 def login():
@@ -177,8 +182,9 @@ def saveCSV():
     :return: Nothing
     """
     csvFile = request.files.get('file')
-    if csvFile.filename == '':
-        return
+    pattern = r'^\d{4}-\d{2}$'
+    if csvFile.filename is None or not bool(re.match(pattern, csvFile.filename)):
+        return {"success" : "false", "reason" : 'csv filename is malformed'}
 
     csvFile.save(os.path.join(app.config["PROJ"], session['proj_id'], 'csv', request.form.get("date") + ".csv"))
 

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		
+        <!-- Google fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+		<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+        <!-- Plausible -->
+        <script defer data-domain="drp32-app.impaas.uk" src="https://plausible.xhirp.com/js/script.js"></script>
+	</head>
+
+    <style>
+        .section {
+            display:inline-block;
+            width:100%;
+            margin: 20px 0;
+        }
+    </style>
+	
+	<body>
+		<!-- <div id="navbar">
+			<img src="{{url_for('static', filename='icons/logo.svg')}}" id="logo">
+		</div> -->
+
+        <div id="main_window">
+            <div class="section">
+                <input type="text" placeholder="Institution name" style="width:70%" id="institution_search">
+            </div>
+
+            <div class="section">
+                <a href="/login"><button>Institution Login / Signup</button></a>
+            </div>
+        </div>
+	</body>
+	
+	<script src="{{url_for('static', filename='landing_page/script.js')}}"></script>
+</html>

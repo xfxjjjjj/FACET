@@ -1,7 +1,11 @@
 document.getElementById("file").addEventListener("change", checkFileUploaded);
 document.getElementById("file").addEventListener("click", checkFileUploaded);
+
 document.getElementById("uploadCSVwithDate").addEventListener("click", uploadCSVwithDate)
-document.getElementById("finalise_report_button").addEventListener("click", submit);
+
+document.getElementById("finalise_report_button").addEventListener("click", submit)
+
+document.getElementById("goto_dashboard").addEventListener("click", goToDashboard)
 
 window.onload = function() {
     fetchTitle()
@@ -100,4 +104,9 @@ async function submit() {
     let response = await axios.get("/refreshReport")
     console.log(response.data)
     location.reload()
+}
+
+async function goToDashboard() {
+    let response = await axios.get("/institutionActive")
+    window.location = "/r/" + response.data.institution_name
 }
