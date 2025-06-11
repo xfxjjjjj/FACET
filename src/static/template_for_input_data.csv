@@ -1,10 +1,10 @@
 ﻿Name,Mass (kg),Emissions (kgCO2e),Emissions Intensity (kgCO2e / kg),Water Use (L),Land Use (m^2),Number of animals
-Beef,1,2,3,4,5,6
-Pork,1,2,3,4,5,6
-Poultry,1,2,3,4,5,6
-Lamb / Mutton,1,2,3,4,5,6
-Egg,1,2,3,4,5,6
-Dairy Products,1,2,3,4,5,6
-Fish,1,2,3,4,5,6
-Crustaceans,1,2,3,4,5,6
-Milk,1,2,3,4,5,6
+Beef,10,2,3,4,5,6
+Pig Meat,9,2,3,4,5,6
+Poultry Meat,8,2,3,4,5,6
+Lamb & Mutton,7,2,3,4,5,6
+Egg,6,2,3,4,5,6
+Cheese,5,2,3,4,5,6
+Fish,4,2,3,4,5,6
+Crustaceans,3,2,3,4,5,6
+Milk,2,2,3,4,5,6
