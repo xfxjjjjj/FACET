@@ -1,73 +1,120 @@
+const BEEF = 'Beef';
+const CHOCOLATE = 'Dark Chocolate';
+const LAMB = 'Lamb & Mutton';
+const COFFEE = 'Coffee';
+const CRUSTACEANS = 'Crustaceans (farmed)';
+const CHEESE = 'Cheese';
+const FISH = 'Fish (farmed)';
+const PIG = 'Pig Meat';
+const POULTRY = 'Poultry Meat';
+const OLIVE = 'Olive Oil';
+const EGGS = 'Eggs';
+const RICE = 'Rice';
+const RAPSEED = 'Rapseed Oil';
+const SUNFLOWER = 'Sunflower Oil';
+const SUGAR = 'Cane Sugar';
+const TOFU = 'Tofu';
+const MILK = 'Milk';
+const OAT = 'Oatmeal';
+const TOMATOES = 'Tomatoes';
+const PULSES = 'Other Pulses'
+const MAIZE = 'Maize';
+const WHEAT = 'Wheat & Rye';
+const BERRIES = 'Berries & Grapes';
+const OFRUIT = 'Other Fruit';
+const SOYMILK = 'Soy milk';
+const PEAS = 'Peas';
+const BANANAS = 'Bananas';
+const OVEGETABLES = 'Other Vegetables';
+const BRASSICAS = 'Brassicas';
+const ONIONS = 'Onions & Leaks';
+const POTATOES = 'Potatoes';
+const NUTS = 'Nuts';
+const APPLES = 'Apples';
+const ROOTVEG = 'Root Vegetables';
+const CITRUS = 'Citrus Fruit';
+
+const LRED = 'Red meat';
+const LSTARCH = 'Starchy vegetables';
+const LPOULTRY = 'Poultry';
+const LDAIRY = 'Dairy foods';
+const LFISH = 'Fish';
+const LVEG = 'Vegetables';
+const LFRUIT = 'Fruit';
+const LLEGUMES = 'Legumes';
+const LGRAINS = 'Whole grains';
+const LNUTS = 'Nuts';
+
 const colors = {
-    'Beef': 
+    'Beef':
     '#F04F6C',
-    'Dark Chocolate': 
+    'Dark Chocolate':
     '#EF4754',
-    'Lamb & Mutton': 
+    'Lamb & Mutton':
     '#EF443F',
-    'Coffee': 
+    'Coffee':
     '#EE4F37',
-    'Crustaceans (farmed)': 
+    'Crustaceans (farmed)':
     '#ED5C2F',
-    'Cheese': 
+    'Cheese':
     '#EC6A28',
-    'Fish (farmed)': 
+    'Fish (farmed)':
     '#EC7A20',
-    'Pig Meat': 
+    'Pig Meat':
     '#EB8B18',
-    'Poultry Meat': 
+    'Poultry Meat':
     '#EA9D10',
-    'Olive Oil': 
+    'Olive Oil':
     '#EAB108',
-    'Eggs': 
+    'Eggs':
     '#E9C700',
-    'Rice': 
+    'Rice':
     '#E5DC00',
-    'Rapseed Oil': 
+    'Rapseed Oil':
     '#D1E100',
-    'Sunflower Oil': 
+    'Sunflower Oil':
     '#B5DD00',
-    'Cane Sugar': 
+    'Cane Sugar':
     '#9AD800',
-    'Tofu': 
+    'Tofu':
     '#80D400',
-    'Milk': 
+    'Milk':
     '#67D000',
-    'Oatmeal': 
+    'Oatmeal':
     '#4FCC00',
-    'Tomatoes': 
+    'Tomatoes':
     '#38C800',
-    'Other Pulses': 
+    'Other Pulses':
     '#21C300',
-    'Maize': 
+    'Maize':
     '#0CBF00',
-    'Wheat & Rye': 
+    'Wheat & Rye':
     '#00BB09',
-    'Berries & Grapes': 
+    'Berries & Grapes':
     '#00B71C',
-    'Other Fruit': 
+    'Other Fruit':
     '#00B32F',
-    'Soy milk': 
+    'Soy milk':
     '#00AF41',
-    'Peas': 
+    'Peas':
     '#00AA52',
-    'Bananas': 
+    'Bananas':
     '#00A662',
-    'Other Vegetables': 
+    'Other Vegetables':
     '#00A271',
-    'Brassicas': 
+    'Brassicas':
     '#009E7F',
-    'Onions & Leaks': 
+    'Onions & Leaks':
     '#009A8C',
-    'Potatoes': 
+    'Potatoes':
     '#009296',
-    'Nuts': 
+    'Nuts':
     '#007F91',
-    'Apples': 
+    'Apples':
     '#006C8D',
-    'Root Vegetables': 
+    'Root Vegetables':
     '#005A89',
-    'Citrus Fruit': 
+    'Citrus Fruit':
     '#004985',
 
 
@@ -83,45 +130,7 @@ const colors = {
     'Nuts': '#007F91',
 }
 
-// Fix units in real data of course!
-const emissionsTable = [
-    { name: 'Beef', amount: 398.4 },
-    { name: 'Dark Chocolate', amount: 0.0 },
-    { name: 'Lamb & Mutton', amount: 151.9 },
-    { name: 'Coffee', amount: 264.4 },
-    { name: 'Crustaceans (farmed)', amount: 39.1 },
-    { name: 'Cheese', amount: 23.1 },
-    { name: 'Fish (farmed)', amount: 130.5 },
-    { name: 'Pig Meat', amount: 233.7 },
-    { name: 'Poultry Meat', amount: 423.0 },
-    { name: 'Olive Oil', amount: 6.8 },
-    { name: 'Eggs', amount: 46.2 },
-    { name: 'Rice', amount: 40.8 },
-    { name: 'Rapseed Oil', amount: 8.5 },
-    { name: 'Sunflower Oil', amount: 90.5 },
-    { name: 'Cane Sugar', amount: 5.5 },
-    { name: 'Tofu', amount: 1.4 },
-    { name: 'Milk', amount: 394.7 },
-    { name: 'Oatmeal', amount: 1.6 },
-    { name: 'Tomatoes', amount: 36.6 },
-    { name: 'Other Pulses', amount: 24.0 },
-    { name: 'Maize', amount: 9.9 },
-    { name: 'Wheat & Rye', amount: 14.4 },
-    { name: 'Berries & Grapes', amount: 2.6 },
-    { name: 'Other Fruit', amount: 50.9 },
-    { name: 'Soy milk', amount: 0.1 },
-    { name: 'Peas', amount: 9.5 },
-    { name: 'Bananas', amount: 8.0 },
-    { name: 'Other Vegetables', amount: 11.4 },
-    { name: 'Brassicas', amount: 4.3 },
-    { name: 'Onions & Leaks', amount: 5.2 },
-    { name: 'Potatoes', amount: 44.3 },
-    { name: 'Nuts', amount: 0.5 },
-    { name: 'Apples', amount: 1.1 },
-    { name: 'Root Vegetables', amount: 5.9 },
-    { name: 'Citrus Fruit', amount: 0.9 },
-];
-
+const averageFoodPerDay = 1800;
 const eatAmounts = {
     'Red meat': 14,
     'Starchy vegetables': 50,
@@ -135,29 +144,6 @@ const eatAmounts = {
     'Whole grains': 232,
     'Nuts': 50,
 };
-
-const totalMass = 540520;
-const averageFoodPerDay = 1800;
-const comparisonAmounts = {
-    'Red meat': (6000 + 3825 + 18991) / totalMass,
-    'Starchy vegetables': (96231) / totalMass,
-    'Eggs': (9896) / totalMass,
-    'Poultry': (42876) / totalMass,
-    'Dairy foods': (979 + 125223) / totalMass,
-    'Fish': (9570) / totalMass,
-    'Vegetables': (17543 + 21427 + 8346 + 10470 + 13954) / totalMass,
-    'Fruit': (1668 + 48383 + 9257 + 2504 + 2373) / totalMass,
-    'Legumes': (13446 + 453 + 132 + 9729) / totalMass,
-    'Whole grains': (9160 + 664 + 5825 + 9165 + 18) / totalMass,
-    'Nuts': (1246) / totalMass,
-};
-
-const lancetPercentages = Object.entries(comparisonAmounts).map(([k, v]) => {
-    return { 
-        name: k, 
-        value: v * averageFoodPerDay / eatAmounts[k]
-    }
-});
 
 // Helper to convert hex to rgba
 function hexToRgba(hex, alpha) {
@@ -236,9 +222,9 @@ function drawEmissionsDoughnut(canvas, data) {
     );
 }
 
-function drawRadarLancet(canvas, _data) {
+function drawRadarLancet(canvas, lancetComparedData) {
 
-    const data = lancetPercentages;
+    const data = lancetComparedData;
 
     const config = {
         type: 'polarArea',
@@ -545,6 +531,10 @@ function calculateGrade() {
 
 }
 
+function food(name, data) {
+    return data.find(obj => obj.Name == name)
+}
+
 (async function () {
     canvas = document.getElementById("emissionsByFood");
 
@@ -558,7 +548,30 @@ function calculateGrade() {
     console.log(response);
 
     // Data is array
-    let data = response.data.data;
+    let data = response.data.data.sort((a, b) => a.date < b.date ? 1 : -1);
+
+    // Calculate lancet percentages
+    const totalMass = data[0].data.reduce((acc, m) => acc + m["Mass (kg)"]);
+    const comparisonAmounts = {
+        'Red meat': (6000 + 3825 + 18991) / totalMass,
+        'Starchy vegetables': (96231) / totalMass,
+        'Eggs': (9896) / totalMass,
+        'Poultry': (42876) / totalMass,
+        'Dairy foods': (979 + 125223) / totalMass,
+        'Fish': (9570) / totalMass,
+        'Vegetables': (17543 + 21427 + 8346 + 10470 + 13954) / totalMass,
+        'Fruit': (1668 + 48383 + 9257 + 2504 + 2373) / totalMass,
+        'Legumes': (13446 + 453 + 132 + 9729) / totalMass,
+        'Whole grains': (9160 + 664 + 5825 + 9165 + 18) / totalMass,
+        'Nuts': (1246) / totalMass,
+    };
+
+    const lancetPercentages = Object.entries(comparisonAmounts).map(([k, v]) => {
+        return {
+            name: k,
+            value: v * averageFoodPerDay / eatAmounts[k]
+        }
+    });
 
     // Use data in graphs
     for (e of document.getElementsByClassName("emissionsByFood")) {
@@ -571,7 +584,7 @@ function calculateGrade() {
     }
     for (e of document.getElementsByClassName("emissionsOverTime")) {
         console.log(e);
-        drawEmissionsOverTime(e, data);
+        drawEmissionsOverTime(e, data.reverse());
     }
     // for (e of document.getElementsByClassName("emissionsByStrategy")) {
     //     console.log(e);

@@ -1,39 +1,48 @@
 document.getElementById("login_button").addEventListener("click", sendForm)
 
-window.onload = do {
-    registerAsRequired("institution_signup_entry")
-    registerAsRequired("password_signup_entry")
-}
+document.getElementById("institution_signup_entry").addEventListener("click", checkInstitutionName)
+document.getElementById("institution_signup_entry").addEventListener("change", checkInstitutionName)
+
+document.getElementById("password_signup_entry").addEventListener("click", checkPasswordInput)
+document.getElementById("password_signup_entry").addEventListener("change", checkPasswordInput)
+
+document.getElementById("")
 
 async function sendForm() {
     // Sends institution name and password to backend
 
-    let institutionName = document.getElementById("institution_signup_entry")
-    let institutionPassword = document.getElementById("password_signup_entry")
+    let institutionName = document.getElementById("institution_signup_entry").value
+    let institutionPassword = document.getElementById("password_signup_entry").value
 
     let toServer = new FormData()
     toServer.append("institution", institutionName)
     toServer.append("password", institutionPassword)
     let response = await axios.post("/createNewDashboard", toServer)
 
-    // TODO Require pivot on backend for dashboard based system
-
-    console.log(response.data)
-}
-
-function checkRequiredTextInput(id) {
-    const value = document.getElementById(id).value;
-    if (value !== null && value !== undefined && value !== "") {
-        document.getElementById(id).style.borderColor = "var(--green)"
+    if (response.data.success === "true") {
+        window.location = response.data.redirect
     } else {
-        document.getElementById(id).style.borderColor = "var(--red)"
+        window.alert(response.data.reason)
+        document.getElementById("institution_signup_entry").value = ""
     }
 }
 
-function registerAsRequired(id) {
-    document.getElementById(id).addEventListener("click", () => {
-        checkRequiredTextInput(id)
-    })
+function checkInstitutionName() {
+    let value = document.getElementById("institution_signup_entry").value
 
-    checkRequiredTextInput(id)
+    if (value !== null && value !== undefined && value !== "") {
+        document.getElementById("institution_signup_entry").style.borderColor = "green"
+    } else {
+        document.getElementById("institution_signup_entry").style.borderColor = "red"
+    }
+}
+
+function checkPasswordInput() {
+    let value = document.getElementById("password_signup_entry").value
+
+    if (value !== null && value !== undefined && value !== "") {
+        document.getElementById("password_signup_entry").style.borderColor = "green"
+    } else {
+        document.getElementById("password_signup_entry").style.borderColor = "red"
+    }
 }

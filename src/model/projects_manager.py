@@ -5,7 +5,7 @@ import shutil
 from shutil import copyfile
 
 from .jekyll_helpers import generate_report, mkdtemp_alnum
-from .proj_utils import mkUUIDFolder
+from .proj_utils import mkInstitutionFolder
 from os import path, PathLike
 from os.path import exists, join
 
@@ -152,7 +152,7 @@ class ProjectsManager:
         return True
 
     def createNewProject(self, institutionName, accessHash = '') -> Project:
-        uuidPath = mkUUIDFolder(self.__projFolder(), prefix='', suffix='', length=8, maxAttempts=20)
+        uuidPath = mkInstitutionFolder(self.__projFolder(), institutionName)
         if uuidPath is None:
             logger.error('Failed to create new project folder')
             return None

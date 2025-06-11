@@ -9,7 +9,18 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+        <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
 	</head>
+
+    <style>
+        #institution_signup_entry, #password_signup_entry {
+            border: 1px solid red;
+        }
+
+        #institution_signup_entry:hover, #password_signup_entry:hover {
+            border: 1px solid blue;
+        }
+    </style>
 	
 	<body>
 		<!-- <div id="navbar">
@@ -33,7 +44,7 @@
                     </div>
                     <br \>
                     <br \>
-                    <button id="" class="clickable"> Sign up </button>
+                    <button id="login_button" class="clickable"> Sign up </button>
                 </div>
             </div>
 

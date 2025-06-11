@@ -43,11 +43,7 @@ projManager = ProjectsManager(
 @app.route("/")
 def index():
     if 'proj_id' not in session:
-        uuid = projManager.createNewProject().uuid()
-        if uuid is None:
-            logger.error('Failed to create new project, uuid is None')
-            abort(502)
-        session['proj_id'] = uuid
+        return redirect(url_for('login'))
     return render_template('index.html')
 
 @app.route("/login.html")
@@ -112,7 +108,7 @@ def saveReport():
         return abort(404)
     project.writeReport(file_contents)
     projManager.compileProject(project)
-    return redirect(url_for('index'))
+    return redirect('/editDashboard')
 
 @app.route("/generateReport", methods = ['POST'])
 def generateReport():
@@ -204,19 +200,21 @@ def createNewDashboard():
     password = request.form.get('password')
 
     # If Project Manager finds a dashboard with this institution already, return failure
-    if projManager.getProject(institutionName) is not None:
+    if projManager.checkValidProject(institutionName):
         return {
             "success" : "false",
-            "reason" : "Found existing institution dashboard"
+            "reason" : "Institution already found with same name",
         }
 
-    newProject = projManager.createNewProject(password)
+    # Create the new project
+    newProject = projManager.createNewProject(institutionName)
     newProject.writeProjectName(institutionName)
 
     # Add institution as UUID in session cookies
-
+    session['proj_id'] = institutionName
     return {
-        "success" : "true"
+        "success" : "true",
+        "redirect" : url_for('editDashboard')
     }
 
 @app.route("/login", methods = ['POST'])
@@ -263,7 +261,7 @@ def processReader(reader):
 @app.route('/institutionActive')
 def institutionActive():
     return {
-        "institution_name" : session['proj_id'].capitalize(),
+        "institution_name" : session['proj_id'],
     }
 
 @app.route('/csvsOf')

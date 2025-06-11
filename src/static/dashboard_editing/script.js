@@ -15,6 +15,7 @@ async function fetchTitle() {
 
 async function fetchCSVs() {
     let response = await axios.get("/csvsOf")
+    let sortedCSVdata = response.data.data.sort()
     let item;
     for (item of response.data.data) {
         createCSVRow(item)
