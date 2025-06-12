@@ -3,13 +3,14 @@ module Jekyll
         class IncludeChartTag < Liquid::Tag
             def initialize(tag_name, text, tokens)
                 super
-                params = text
-                @chart_name = params
+                params = text.split('!')
+                @chart_name = params[0]
+                @chart_class = params[1]
             end
 
             def render(context)
                 return p <<HERE
-<div>
+<div class="#{@chart_class}">
     <canvas class="#{@chart_name}" style="border: none"></canvas>
 </div>
 HERE

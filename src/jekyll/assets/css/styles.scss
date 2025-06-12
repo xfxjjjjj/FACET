@@ -31,7 +31,6 @@ a {
 }
 
 .footnotes {
-
     font-size: $small;
 
     a {
@@ -186,21 +185,15 @@ p {
 .middle-graph {
     display: block;
 
-    padding-left: 1vw;
-    padding-right: 1vw;
+    padding-left: 1%;
+    padding-right: 1%;
 
-    // Small screens
-    width: 98vw;
-    max-height: 60vh;
-
-    margin: auto;
-    object-fit: contain;
-
-    // Large screens
+    // Larger screens
     @media (min-width: 1200px) {
-        width: 800px;
-        // height: 60vh;
+        padding-left: calc(50vw - 400px);
+        padding-right: calc(50vw - 400px);
     }
+
 }
 
 // Graph block for dashboard
@@ -219,25 +212,27 @@ p {
 
         padding: 0 0 20px !important;
 
-        width: 48%;
-        @media (min-width: 1200px) {}
+        width: 32%;
+
+        @media (max-width: 800px) {
+            width:100%;
+        }
+
+        @media (min-width: 2400px) {
+            width: 800px;
+        }
     }
 }
 
 .score-container {
-    display: inline-block !important;
-    width:48%;
+    display: inline-flex !important;
+    width:100%;
     //padding: 0 !important;
-    text-align: center;
+    justify-content: center;
 
     #grade {
-        padding: 0 0 7.5px !important;
-        color: $orange;
-    }
-
-    h2 {
-        padding: 0 0;
-        margin: 0 0;
+        padding: 0 20px 0 0;
+        margin: 0 20px 0 0;
         font-size:2.5em;
         color: $secondary;
     }
@@ -245,4 +240,25 @@ p {
     p {
         padding: 0 !important;
     }
+}
+
+.grade, .achievedGrade {
+    font-size:2em !important;
+    padding: 0 10px 0 0 !important;
+    text-align: center;
+}
+
+.grade {
+    color: $secondary;
+}
+
+.achievedGrade {
+    color: $orange;
+}
+
+#grade_hold {
+    width: auto;
+    display: flex;
+    justify-content: center;
+    padding-bottom:20px;
 }

@@ -24,6 +24,8 @@ async function sendForm() {
     } else {
         window.alert(response.data.reason)
         document.getElementById("institution_signup_entry").value = ""
+        window.location = window.location.protocol + "//" + window.location.host + "/login"
+        // TODO : Case of password incorrect
     }
 }
 

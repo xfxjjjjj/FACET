@@ -10,64 +10,12 @@
         <link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 
 		<link rel="stylesheet" href="{{url_for('static', filename='stylesheet.css')}}">
+        <link rel="stylesheet" href="{{url_for('static', filename='dashboard_editing/editDashboard.css')}}">
 		<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
 
         <!-- Plausible -->
         <script defer data-domain="drp32-app.impaas.uk" src="https://plausible.xhirp.com/js/script.js"></script>
 	</head>
-
-    <style>
-        .dashboard_edit_section {
-            display:inline-block;
-            width:100%;
-            margin: 20px 0;
-        }
-
-        .csv-remove-button {
-            margin-left:10px;
-            border-radius:5px;
-        }
-
-        th, td {
-            padding: 5px 15px;
-        }
-
-        #dateForData {
-            padding:5px 5px;
-            font-size:1em;
-        }
-
-        #finalise_report_button, #goto_dashboard {
-            font-size:1.2em;
-            display:block;
-            width:80%;
-            height:12.5vh;
-            padding-bottom:20px;
-        }
-
-        .popup {
-            width: 100vw;
-            height:100vh;
-            position:fixed;
-            top:0;
-            left:0;
-            z-index:99;
-            display:none;
-            background-color: transparent;
-        }
-
-        .popup_main_window {
-            width:70vw;
-            height:70vh;
-            position: relative;
-            top: 15vh;
-            left: 15vw;
-            display: none;
-            text-align:center;
-            padding: 30px;
-            z-index:999;
-        }
-    </style>
 	
 	<body>
 		<!-- <div id="navbar">
@@ -80,11 +28,11 @@
             <br />
 
             <!-- LOGOUT HEADER, TODO: make template -->
-            <a href="{{ url_for('logout') }}"><button>Log out</button></a>
+            <a href="{{ url_for('logout') }}"><button class="clickable logout">Log out</button></a>
             
-            <h1 id="dashboard_editing_title">Dashboard Editing for </h1>
+            <h1 id="dashboard_editing_title">Report Editing for </h1>
             
-            <h2>Update Dashboard</h2>
+            <h2>Update Report</h2>
 
             <p>
                 <!-- If you used our example spreadsheet, the Format For Upload sheet should already
@@ -96,11 +44,18 @@
             <img src="{{url_for('static', filename='input_data_template.png')}}"/>
 
             <p>
-                You can <a href="{{url_for('static', filename='template_for_input_data.csv')}}" target="_blank">download this example here</a>. 
-                You can export these final numbers as a csv from your sheet and upload it here:
+                You can <a href="{{url_for('static', filename='template_for_input_data.csv')}}" target="_blank">download the template here</a>.
+                Please export these final numbers as a csv from your Excel spreadsheet and upload it here:
             </p>
 
-            <div class="dashboard_edit_section">
+{#            TODO write tutorial to save CSV#}
+{#            TODO make template to have all possible row names, and let user to selectively fill in#}
+{#            TODO some guidance for what the time span of this data is for, i.e., inform them that all should be the same time frame#}
+{#            TODO inform why we want people to track data over time#}
+{#            TODO optionally non track over time#}
+{#            TODO window to acknowledge submission of CSV#}
+
+            <div class="section">
                 <div id="upload_data_div">
                     <label for="file" style="
                         display:inline-block;
@@ -118,7 +73,7 @@
                     <input type="file" id="file" name="avatar" accept=".csv" style="display:none">
                 </div>
 
-                <div id="" class="dashboard_edit_section">
+                <div id="" class="section">
                     <label for="dateForData">Date of Data <br></label>
                     <input type="text" placeholder="yyyy-mm" pattern="\d{4}-\d{2}" required id="dateForData" name="dateForData" title="YYYY-MM" class="required-input">
                 </div>
@@ -126,38 +81,22 @@
                 <button id="uploadCSVwithDate" class="clickable dashboard_edit_button">Submit</button>
             </div>
 
-
-            <h2>
-                Dashboard Text Management
-            </h2>
-
-            <div class="dashboard_edit_section">
-                <a href="{{ url_for('customiseReport') }}">
-                <button id="customiseReportButton" class="clickable dashboard_edit_button">
-                    Edit Markdown
-                </button>
-                </a>
-
-                <br />
-                <br />
-            </div>
-
             <h2>
                 Create Report
             </h2>
 
-            <div class="dashboard_edit_section">
+            <div class="section">
                 <button id="finalise_report_button" class="clickable dashboard_edit_button"><h2>Publish / Update Report</h2></button>
                 <br />
                 <br />
                 <a href="{{ reportLink }}" style="padding: 0!important;" class="no-underline">
                     <button id="goto_dashboard" class="clickable dashboard_edit_button">
-                        <h2>Go to dashboard</h2>
+                        <h2>Go to Report</h2>
                     </button>
                 </a>
             </div>
 
-            <div class="dashboard_edit_section">
+            <div class="section">
                 <h2> Manage Previous Data </h2>
                 <table id="csv_table">
                     <tr>
@@ -165,6 +104,21 @@
                         <th>Action</th>
                     </tr>
                 </table>
+            </div>
+
+            <div class="section">
+                <h2>
+                    Edit Overall Report
+                </h2>
+
+                <a href="{{ url_for('customiseReport') }}">
+                <button id="customiseReportButton" class="clickable dashboard_edit_button">
+                    Edit Text
+                </button>
+                </a>
+
+                <br />
+                <br />
             </div>
         </div>
 
@@ -176,6 +130,7 @@
             </div>
         </div>
 
+{#        TODO : Some time frame for the holding window#}
         <div id="loading_popup" class="popup">
             <div id="loading_popup_main_window" class="popup_main_window">
                 <h1>We are working on your report. Please hold on...</h1>
@@ -183,6 +138,15 @@
                 <h3 id="loading_popup_escape" class="clickableText popup_escape"> Press here or `esc` to return. We will inform you when it is completed. </h3>
             </div>
         </div>
+
+{#        This is the format of a whole-page popup, preventing the user from clicking through. Can be used to show updates from server or to acknowledge that user has performed some action if the consequence of the action #}
+{#        <div id="url_popup" class="popup">#}
+{#            <div id="url_popup_main_window" class="popup_main_window">#}
+{#                <h1>Your report has been updated. Enter <br><br><a id="dashboard_url" class="no-underline" href=""></a><br><br> to view the report</h1>#}
+{#                <br>#}
+{#                <h3 id="url_popup_escape" class="clickableText popup_escape"> Press here or `esc` to return </h3>#}
+{#            </div>#}
+{#        </div>#}
 	</body>
 	
 	<script src="{{url_for('static', filename='dashboard_editing/script.js')}}"></script>

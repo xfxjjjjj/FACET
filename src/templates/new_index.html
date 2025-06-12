@@ -17,11 +17,13 @@
 	</head>
 
     <style>
-        .section {
-            display:inline-block;
-            width:100%;
-            margin: 20px 0;
-        }
+         #title {
+            font-size:3.5em;
+         }
+
+         .paragraph {
+             margin-top: 10px;
+         }
     </style>
 	
 	<body>
@@ -31,25 +33,36 @@
 
         <div id="main_window">
 
-            <h1>Food impact report creator</h1>
+            <div class="section">
+                <h1 id="title">FACET</h1>
+                <h2>Food And Catering Emissions Tracker</h2>
 
-            <p>If you are looking to create a dynamic environmental impact report
-                based on your institution's catering data you're in the right place!
-                You can also view other reports here if you have a link to them.
-            </p>
+                <p class="paragraph">
+                    If you are looking to create a dynamic environmental impact report
+                    based on your institution's catering data you're in the right place!
+                </p>
 
-            <h2>Report search</h2>
+                <p class="paragraph">
+                    Get more public support for your actions with easily understandable graphs and
+                    emission reductions through time.
+                </p>
 
-            <p>Search by username (institution name) for publicly available reports.</p>
+                <p class="paragraph">
+                    You can also view other reports here if you have a link to them.
+                </p>
+            </div>
 
             <div class="section">
+                <h2>Report search</h2>
+
+                <p>Search by username (institution name) for publicly available reports.</p>
                 <input type="text" placeholder="Institution name" style="width:70%" id="institution_search">
             </div>
 
-            <p>Sign up or login to create and edit reports.</p>
-
             <div class="section">
-                <a href="{{ url_for('editDashboard') }}"><button> Edit Reports </button></a>
+                <p>Sign up or login to create and edit reports.</p>
+                <a href="{{ url_for('login') }}"><button class="clickable"> Update Existing Report </button></a>
+                <a href="{{ url_for('signup') }}"><button class="clickable"> Create New Report </button></a>
             </div>
         </div>
 	</body>

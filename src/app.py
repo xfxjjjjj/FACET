@@ -115,7 +115,9 @@ def saveReport():
         return abort(404)
     project.writeReport(file_contents)
     projManager.compileProject(project)
-    return redirect('/editDashboard')
+    return {
+        "redirect" : '/editDashboard'
+    }
 
 @app.route("/generateReport", methods = ['POST'])
 def generateReport():
@@ -261,7 +263,7 @@ def getData(institution_name):
     return jsonify({"data" : returnList})
 
 # Processes reader and returns a dictionary
-def processReader(reader):
+def processReader(reader : csv.DictReader):
     returnList = []
     for row in reader:
         returnList.append(row)

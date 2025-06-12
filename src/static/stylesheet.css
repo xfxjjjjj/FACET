@@ -180,6 +180,7 @@ img {
 .clickable {
     padding-top:3vh;
     border: 2px solid var(--gray);
+    border-radius:5px;
     padding: 1vh 4vw;
 }
 
@@ -215,6 +216,23 @@ img {
     border:2px solid blue;
     cursor: pointer;
 }
+
+.logout {
+    position: absolute;
+    right: 10vw;
+    top: 10vh;
+}
+
+.section {
+    display:inline-block;
+    width:100%;
+    margin: 20px 0;
+}
+
+.large-button {
+    font-size:1.3em;
+}
+
 
 /* Report customisation page */
 #report-editor > textarea {

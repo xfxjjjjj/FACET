@@ -161,6 +161,11 @@ function hexToRgba(hex, alpha) {
 
 function drawEmissionsDoughnut(canvas, data) {
 
+    let totalEmissions = data.reduce((acc, food) =>
+            acc + parseFloat(food['Emissions (kgCO2e)'] === "" ? 0 : food['Emissions (kgCO2e)']), 0
+    );
+    console.log(totalEmissions);
+
     const parsedData = {
         labels: [''], // table.map(item => item.name),
         datasets: data.map((item, index) => {
@@ -192,10 +197,17 @@ function drawEmissionsDoughnut(canvas, data) {
             },
             scales: {
                 x: {
-                    stacked: true
+                    stacked: true,
+                    max: totalEmissions,
+                    grid: {
+                        display: false,
+                    },
                 },
                 y: {
-                    stacked: true
+                    stacked: true,
+                    grid: {
+                        display: false,
+                    },
                 }
             },
             plugins: {
@@ -250,6 +262,7 @@ function drawRadarLancet(canvas, lancetComparedData) {
             responsive: true,
             scales: {
                 r: {
+                    // type: 'logarithmic',
                     min: 0,
                     max: 3,
                     ticks: {
@@ -547,8 +560,7 @@ function calculateGrade(lancetPercentages) {
 
 function foodMass(name, data) {
     let f = data.find(obj => obj.Name == name);
-    console.log(f);
-    return f === undefined ? 0 : parseInt(f["Mass (kg)"]);
+    return f === undefined ? 0 : parseFloat(f["Mass (kg)"]);
 }
 
 (async function () {
@@ -566,9 +578,13 @@ function foodMass(name, data) {
     // Data is array
     let data = response.data.data.sort((a, b) => a.date < b.date ? 1 : -1);
     let latest = data[0].data;
+    console.log(latest);
 
     // Calculate lancet percentages
-    const totalMass = latest.reduce((acc, m) => acc + parseInt(m["Mass (kg)"]), 0);
+    const totalMass = latest.reduce((acc, m) =>
+            acc + parseFloat(m["Mass (kg)"] === "" ? 0 : m["Mass (kg)"]), 0
+    );
+    console.log(totalMass);
     const comparisonAmounts = {
         'Red meat': (foodMass(BEEF, latest) + foodMass(LAMB, latest) + foodMass(PIG, latest)) / totalMass,
         'Starchy vegetables': foodMass(POTATOES, latest) / totalMass,
@@ -582,6 +598,8 @@ function foodMass(name, data) {
         'Whole grains': (foodMass(RICE, latest) + foodMass(OAT, latest) + foodMass(MAIZE, latest) + foodMass(WHEAT, latest) + foodMass(BARLEY, latest)) / totalMass,
         'Nuts': foodMass(NUTS, latest) / totalMass,
     };
+    console.log("Food groups:");
+    console.log(comparisonAmounts);
 
     const lancetPercentages = Object.entries(comparisonAmounts).map(([k, v]) => {
         return {
@@ -615,13 +633,34 @@ function foodMass(name, data) {
     // Assemble scorecard
     // Hardcoded for now
     let grade = calculateGrade(lancetPercentages);
-    for (e of document.getElementsByClassName("score-container")) {
-        e.innerHTML = ` \
-        <h2>Emissions Grade</h2><br> \
-        <h2 id="grade">${grade.grade}</h2><br /> \
-        <p><span class="institution-name"></span> was near the EAT-Lancet recommendations \
-        for ${grade.within50} foods, scoring a ${grade.grade} overall.</p> \
-        `;
+
+    let grades = ["A", "B", "C", "D", "E", "F"]
+    for (let e of document.getElementsByClassName("score-container")) {
+
+        // e.innerHTML = ` \
+        // <p id="grade-explain"><span id="grade">${grade.grade}</span><span class="institution-name"></span> was near the EAT-Lancet recommendations \
+        // for ${grade.within50} foods, scoring a ${grade.grade} overall.</p> \
+        // `;
+
+        let grade_description = `<span class="institution-name"></span> was near the EAT-Lancet recommendations \
+            for ${grade.within50} foods, scoring a ${grade.grade} overall.</p>`
+
+        // A B C D E F
+        let paragraph = document.createElement("p")
+        let grade_hold = document.createElement("div")
+        grade_hold.id = "grade_hold"
+        for (let grade_i of grades) {
+            if (grade_i !== grade.grade) {
+                grade_hold.innerHTML += "<span class='grade'>" + grade_i + "</span>"
+            } else {
+                grade_hold.innerHTML += "<span class='achievedGrade'>" + grade_i + "</span>"
+            }
+        }
+
+        paragraph.appendChild(grade_hold)
+        paragraph.innerHTML += grade_description
+
+        e.appendChild(paragraph)
     }
 
 

@@ -1,3 +1,4 @@
+// Binding event listeners
 document.getElementById("file").addEventListener("change", checkFileUploaded);
 document.getElementById("file").addEventListener("click", checkFileUploaded);
 
@@ -14,10 +15,18 @@ document.getElementById("dateForData").addEventListener("keypress", function(eve
     }
 })
 
+
+
+// Initial code, executed when page is loaded
+
 window.onload = function() {
     fetchTitle()
     fetchCSVs()
 }
+
+
+
+// Server communication code
 
 async function fetchTitle() {
     let response = await axios.get("/institutionActive")
@@ -83,6 +92,22 @@ async function uploadCSVwithDate() {
     location.reload()
 }
 
+async function submit() {
+    openLoadingPopup()
+    let response = await axios.get("/refreshReport")
+    closeLoadingPopup()
+    openURLpopup(response.data.url)
+}
+
+async function goToDashboard() {
+    let response = await axios.get("/institutionActive")
+    window.location = "/r/" + response.data.institution_name
+}
+
+
+
+// Input checking code
+
 function checkFileUploaded() {
     console.log("Checking if file uploaded")
     const csv = document.getElementById("file").files[0];
@@ -109,17 +134,9 @@ function checkDateFormat() {
 
 }
 
-async function submit() {
-    openLoadingPopup()
-    let response = await axios.get("/refreshReport")
-    closeLoadingPopup()
-    openURLpopup(response.data.url)
-}
 
-async function goToDashboard() {
-    let response = await axios.get("/institutionActive")
-    window.location = "/r/" + response.data.institution_name
-}
+
+// Popup management code
 
 function openURLpopup(dashboard_url) {
     document.getElementById("main_window").style.filter = "blur(10px)"
