@@ -287,9 +287,9 @@ function drawRadarLancet(canvas, lancetComparedData) {
                 },
                 title: {
                     display: true,
-                    text: 'Against EAT-Lancet',
+                    text: 'Consumption vs. Planetary Boundaries',
                     font: {
-                        size: 25
+                        size: 15
                     }
 
                 }
