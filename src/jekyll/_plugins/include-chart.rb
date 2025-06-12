@@ -10,7 +10,7 @@ module Jekyll
             def render(context)
                 return p <<HERE
 <div>
-    <canvas class="#{@chart_name}" style="border: 2px;"></canvas>
+    <canvas class="#{@chart_name}" style="border: none"></canvas>
 </div>
 HERE
               end

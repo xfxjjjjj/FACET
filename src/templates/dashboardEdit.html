@@ -36,6 +36,37 @@
             padding:5px 5px;
             font-size:1em;
         }
+
+        #finalise_report_button, #goto_dashboard {
+            font-size:1.2em;
+            display:block;
+            width:80%;
+            height:12.5vh;
+            padding-bottom:20px;
+        }
+
+        .popup {
+            width: 100vw;
+            height:100vh;
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:99;
+            display:none;
+            background-color: transparent;
+        }
+
+        .popup_main_window {
+            width:70vw;
+            height:70vh;
+            position: relative;
+            top: 15vh;
+            left: 15vw;
+            display: none;
+            text-align:center;
+            padding: 30px;
+            z-index:999;
+        }
     </style>
 	
 	<body>
@@ -109,15 +140,19 @@
 
                 <br />
                 <br />
+            </div>
 
-                <button id="finalise_report_button" class="clickable dashboard_edit_button">Publish / Update Report</button>
+            <h2>
+                Create Report
+            </h2>
 
+            <div class="dashboard_edit_section">
+                <button id="finalise_report_button" class="clickable dashboard_edit_button"><h2>Publish / Update Report</h2></button>
                 <br />
                 <br />
-
-                <a href="{{ reportLink }}">
-                    <button class="clickable dashboard_edit_button">
-                        Go to dashboard
+                <a href="{{ reportLink }}" style="padding: 0!important;" class="no-underline">
+                    <button id="goto_dashboard" class="clickable dashboard_edit_button">
+                        <h2>Go to dashboard</h2>
                     </button>
                 </a>
             </div>
@@ -130,6 +165,22 @@
                         <th>Action</th>
                     </tr>
                 </table>
+            </div>
+        </div>
+
+        <div id="url_popup" class="popup">
+            <div id="url_popup_main_window" class="popup_main_window">
+                <h1>Your report has been updated. Enter <br><br><a id="dashboard_url" class="no-underline" href=""></a><br><br> to view the report</h1>
+                <br>
+                <h3 id="url_popup_escape" class="clickableText popup_escape"> Press here or `esc` to return </h3>
+            </div>
+        </div>
+
+        <div id="loading_popup" class="popup">
+            <div id="loading_popup_main_window" class="popup_main_window">
+                <h1>We are working on your report. Please hold on...</h1>
+                <br>
+                <h3 id="loading_popup_escape" class="clickableText popup_escape"> Press here or `esc` to return. We will inform you when it is completed. </h3>
             </div>
         </div>
 	</body>

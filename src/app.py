@@ -170,7 +170,11 @@ def refreshReport():
     project = projManager.getProject(session['proj_id'])
     project.writeProjectName(session['proj_id'].capitalize())
     projManager.compileProject(project)
-    return {"success" : "true"}
+
+    return {
+        "success" : "true",
+        "url" : '/r/' + session['proj_id'],
+    }
 
 @app.route("/saveCSV", methods = ['POST'])
 def saveCSV():

@@ -207,7 +207,10 @@ function drawEmissionsDoughnut(canvas, data) {
                 },
                 title: {
                     display: true,
-                    text: 'Greenhouse gas emissions by food'
+                    text: 'Greenhouse gas emissions by food',
+                    font: {
+                        size: 25
+                    }
                 }
             },
         },
@@ -271,7 +274,11 @@ function drawRadarLancet(canvas, lancetComparedData) {
                 },
                 title: {
                     display: true,
-                    text: 'Imperial vs. EAT-Lancet recommendations'
+                    text: 'Against EAT-Lancet',
+                    font: {
+                        size: 25
+                    }
+
                 }
             },
         },
@@ -309,7 +316,10 @@ function drawEmissionsOverTime(canvas, data) {
             plugins: {
                 title: {
                     display: true,
-                    text: 'Emissions over time'
+                    text: 'Emissions over time',
+                    font: {
+                        size: 25
+                    }
                 },
                 legend: {
                     display: false,
@@ -607,7 +617,8 @@ function foodMass(name, data) {
     let grade = calculateGrade(lancetPercentages);
     for (e of document.getElementsByClassName("score-container")) {
         e.innerHTML = ` \
-        <h3 id="grade">${grade.grade}</h3> \
+        <h2>Emissions Grade</h2><br> \
+        <h2 id="grade">${grade.grade}</h2><br /> \
         <p><span class="institution-name"></span> was near the EAT-Lancet recommendations \
         for ${grade.within50} foods, scoring a ${grade.grade} overall.</p> \
         `;

@@ -1,11 +1,9 @@
 # Greenhouse Gas Assessment of Food Purchased by {% var institution-name %}
 {: .title .wide-block .fill-dark .light-blue }
 
-{% include_score %}
-{: .middle-block }
-
 <div class="graph-block">
     {% include_chart emissionsOverTime %}
+    {% include_score %}
     {% include_chart radarLancet %}
     {% include_chart emissionsByFood %}
 </div>

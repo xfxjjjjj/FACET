@@ -11,11 +11,12 @@ $background: #FFFFFF;
 $text: #000000;
 $link: #1A5CC7;
 $highlight: #E50913;
+$orange: #da8b00;
 
 $secondaryPairing: #5EC9FF;
 
 $small: 0.8em;
-$big: 3em;
+$big: 2.5em;
 
 // Defaults
 body {
@@ -207,18 +208,41 @@ p {
     display: flex;
     flex-flow: row wrap;
     justify-content: space-evenly;
+    width:100vw;
+    padding: 0 10px 40px;
 
     // Graphs in the block
     div {
-        height: 40vh;
-        display: flex;
+        height: 35vh;
+        display: inline-flex;
         justify-content: center;
 
-        padding: 0px !important;
+        padding: 0 0 20px !important;
 
-        max-width: 98%;
-        @media (min-width: 1200px) {
-            max-width: 33vw;
-        }
+        width: 48%;
+        @media (min-width: 1200px) {}
+    }
+}
+
+.score-container {
+    display: inline-block !important;
+    width:48%;
+    //padding: 0 !important;
+    text-align: center;
+
+    #grade {
+        padding: 0 0 7.5px !important;
+        color: $orange;
+    }
+
+    h2 {
+        padding: 0 0;
+        margin: 0 0;
+        font-size:2.5em;
+        color: $secondary;
+    }
+
+    p {
+        padding: 0 !important;
     }
 }

@@ -110,12 +110,64 @@ function checkDateFormat() {
 }
 
 async function submit() {
+    openLoadingPopup()
     let response = await axios.get("/refreshReport")
-    console.log(response.data)
-    location.reload()
+    closeLoadingPopup()
+    openURLpopup(response.data.url)
 }
 
 async function goToDashboard() {
     let response = await axios.get("/institutionActive")
     window.location = "/r/" + response.data.institution_name
 }
+
+function openURLpopup(dashboard_url) {
+    document.getElementById("main_window").style.filter = "blur(10px)"
+    document.getElementById("url_popup").style.display = "block"
+    document.getElementById("url_popup_main_window").style.display = "block"
+
+    document.getElementById("dashboard_url").innerHTML = window.location.protocol + "//" + window.location.host + dashboard_url
+    document.getElementById("dashboard_url").href = window.location.protocol + "//" + window.location.host + dashboard_url
+
+    // Adding escape keybind to close popup window
+    window.onkeydown = function(event) {
+        if (event.key === "Escape") {
+            closeURLpopup()
+        }
+    }
+
+    document.getElementById("url_popup_escape").addEventListener("click", closeURLpopup)
+}
+
+function closeURLpopup() {
+    document.getElementById("main_window").style.filter = "none"
+    document.getElementById("url_popup").style.display = "none"
+    document.getElementById("url_popup_main_window").style.display = "none"
+
+    window.onkeydown = function(_) {}
+    document.getElementById("url_popup_escape").removeEventListener("click", closeURLpopup)
+}
+
+function openLoadingPopup() {
+    document.getElementById("main_window").style.filter = "blur(10px)"
+    document.getElementById("loading_popup").style.display = "block"
+    document.getElementById("loading_popup_main_window").style.display = "block"
+
+    window.onkeydown = function(event) {
+        if (event.key === "Escape") {
+            closeLoadingPopup()
+        }
+    }
+
+    document.getElementById("loading_popup_escape").addEventListener("click", closeLoadingPopup)
+}
+
+function closeLoadingPopup() {
+    document.getElementById("main_window").style.filter = "none"
+    document.getElementById("loading_popup").style.display = "none"
+    document.getElementById("loading_popup_main_window").style.display = "none"
+
+    window.onkeydown = function(_) {}
+    document.getElementById("loading_popup_escape").removeEventListener("click", closeLoadingPopup)
+}
+
