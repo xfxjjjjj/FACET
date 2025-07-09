@@ -1,7 +1,7 @@
 import csv
+import json
 import logging
 import os
-import re
 
 from flask import Flask, request, render_template, send_from_directory, abort, session, redirect, \
     url_for, jsonify
@@ -99,6 +99,10 @@ def editDashboard():
 @app.route('/login')
 def loginPage():
     return render_template('login.html')
+
+@app.route("/manageReports")
+def manageReports():
+    return render_template('projectManage.html')
 
 # == == == == == == == == == == == == == == == == == == == ==
 # API endpoints
@@ -220,6 +224,7 @@ def createNewDashboard():
     # Create the new project
     newProject = projManager.createNewProject(institutionName)
     newProject.writeProjectName(institutionName)
+    newProject.writeProjectPassword(password)
 
     # Add institution as UUID in session cookies
     session['proj_id'] = institutionName
@@ -233,12 +238,21 @@ def institutionLogin():
     # Check login against the hash stored in /csv-storage/proj/metadata.json, and if successful, sets the session cookie UUID with the institution name
     # so other pages detect which institutions' data and report to show
     if request.form.get('username') is None:
+        # No username
         return redirect(url_for('login'))
     if request.form.get('password') is None:
+        # No password
         return redirect(url_for('login'))
-    # TODO password authentication
     if not projManager.checkValidProject(request.form.get('username')):
+        # Attempting to access invalid project
         return redirect(url_for('login'))
+
+    # Password Authentication
+    project = projManager.getProject(request.form.get("username"))
+    projPassword = project.getMetadata()['accessHash']
+    if request.form.get('password') != projPassword:
+        return redirect(url_for('login'))
+
     session['proj_id'] = request.form.get('username')
     return redirect(url_for('editDashboard'))
 
@@ -312,7 +326,16 @@ def findInstitution(institutionName):
     else:
         return jsonify({"success" : False})
 
+@app.route("/allReports")
+def allReports():
+    """
+    Returns a JSON list containing all the institutions
+    """
+    return {"data" : os.listdir(app.config['PROJ'])}
+
 if __name__ == "__main__":
+    projManager.getProject('imperial').writeProjectPassword("password")
+
     livereload = app.config["LIVERELOAD"]
     if livereload == True:
         logger.info("Starting server with livereloading...")

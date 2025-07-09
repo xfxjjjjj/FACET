@@ -6,6 +6,10 @@ document.getElementById("institution_search").addEventListener("keypress", funct
     }
 })
 
+window.onload = function() {
+    fetchAllInstitutions()
+}
+
 async function institutionLookup() {
     let institutionName = document.getElementById("institution_search").value
     let response = await axios.get("/findInstitution/" + institutionName)
@@ -14,5 +18,14 @@ async function institutionLookup() {
     } else {
         window.alert("Institution does not exist")
         document.getElementById("institution_search").value = ""
+    }
+}
+
+async function fetchAllInstitutions() {
+    let institutionNames = await axios.get("/allReports")
+    console.log(institutionNames)
+    let datalist = document.getElementById("availableReports")
+    for (let institutionName of institutionNames.data.data) {
+        datalist.innerHTML += "<option value = " + institutionName + ">"
     }
 }

@@ -18,9 +18,9 @@ export APPLICATION_SETTINGS=./local_configuration.py
 python3 app.py
 ```
 
-## About the server situation 
+## About the server
 
-### Paths 
+### Paths and Volume Structure
 ```
 /csv-storage/proj/default-project/                  - stores templates
 /csv-storage/proj<institution name>/                - stores the webpages that jekyll generates 
@@ -37,7 +37,9 @@ python3 app.py
 /app/jekyll                                         - the jekyll project that generates the webpage
 ```
 
-### Getting into the server 
+The Docker Volume which holds all the persistant data, such as report HTMLs, and CSV data. The volume needs to be created then mounted to the main Docker container hosting the Flask webapp to /csv-storage.
+
+### Getting into the server
 ```
 $ tsuru app shell -a drp32-app 
 ```

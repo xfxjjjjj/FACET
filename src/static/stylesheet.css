@@ -242,3 +242,11 @@ img {
 #report-editor > input {
     width: 100%;
 }
+
+#reports-table {
+    width:90%; height: 80vh;
+
+    position: relative; left: 5%;
+
+    background-color: pink;
+}

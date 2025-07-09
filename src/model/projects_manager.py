@@ -2,7 +2,6 @@ import json
 import logging
 import os
 import shutil
-from shutil import copyfile
 
 from .jekyll_helpers import generate_report, mkdtemp_alnum
 from .proj_utils import mkInstitutionFolder
@@ -20,6 +19,23 @@ class Project:
 
     def uuid(self):
         return path.basename(self.dir)
+
+    def path(self):
+        """
+        :return: Path to the directory of the project
+        """
+        return self.dir
+
+    def getMetadata(self):
+        """
+        Returns a dictionary containing all the metadata stored about the project
+        :return: Dictionary metadata object
+        """
+        metadata = {}
+        with open(os.path.join(self.path(), "metadata.json"), "r") as file:
+            metadata = json.load(file)
+
+        return metadata
 
     def isValidProject(self) -> bool:
         if not path.exists(self.dir):
@@ -57,6 +73,16 @@ class Project:
         with open(os.path.join(self.dir, "metadata.json"), mode = 'r') as file:
             metadata = json.load(file)
             metadata["name"] = projectName
+
+        # Dump the new name into project metadata file
+        with open(os.path.join(self.dir, "metadata.json"), mode='w') as file:
+            json.dump(metadata, file)
+
+    def writeProjectPassword(self, password):
+        # Reads existing project metadata and sets the new password
+        with open(os.path.join(self.dir, "metadata.json"), mode = 'r') as file:
+            metadata = json.load(file)
+            metadata["accessHash"] = password
 
         # Dump the new name into project metadata file
         with open(os.path.join(self.dir, "metadata.json"), mode='w') as file:
@@ -181,6 +207,12 @@ class ProjectsManager:
         return project.isValidProject()
 
     def getProject(self, uuid):
+        """
+        Given the project ID, returns a Project object for that project ID
+
+        :param uuid:
+        :return:
+        """
         project = Project(self.__projPath(uuid))
         if not project.isValidProject():
             logger.info(f'Project {uuid} is not valid, repairing with {self.__defaultProjPath()}')
